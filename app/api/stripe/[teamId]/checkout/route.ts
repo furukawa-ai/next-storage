@@ -2,16 +2,20 @@ import { setSession } from "@/lib/auth/session";
 import { db } from "@/lib/db/drizzle";
 import { teamMembers, teams, users } from "@/lib/db/schema";
 import { stripe } from "@/lib/payments/stripe";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 
-export async function GET(request: NextRequest) {
+export async function GET(
+  request: NextRequest,
+  { params }: { params: { teamId: string } }
+) {
+  const { teamId } = params;
   const searchParams = request.nextUrl.searchParams;
   const sessionId = searchParams.get("session_id");
 
   if (!sessionId) {
-    return NextResponse.redirect(new URL("/pricing", request.url));
+    return NextResponse.redirect(new URL(`/${teamId}/pricing`, request.url));
   }
 
   try {
@@ -64,16 +68,22 @@ export async function GET(request: NextRequest) {
       throw new Error("User not found in database.");
     }
 
+    // Verify that the user belongs to the specified team
     const userTeam = await db
       .select({
         teamId: teamMembers.teamId,
       })
       .from(teamMembers)
-      .where(eq(teamMembers.userId, user[0].id))
+      .where(
+        and(
+          eq(teamMembers.userId, user[0].id),
+          eq(teamMembers.teamId, Number(teamId))
+        )
+      )
       .limit(1);
 
     if (userTeam.length === 0) {
-      throw new Error("User is not associated with any team.");
+      throw new Error("User is not associated with the specified team.");
     }
 
     await db
@@ -86,14 +96,12 @@ export async function GET(request: NextRequest) {
         subscriptionStatus: subscription.status,
         updatedAt: new Date(),
       })
-      .where(eq(teams.id, userTeam[0].teamId));
+      .where(eq(teams.id, Number(teamId)));
 
     await setSession(user[0]);
-    return NextResponse.redirect(
-      new URL(`/${userTeam[0].teamId}`, request.url)
-    );
+    return NextResponse.redirect(new URL(`/${teamId}`, request.url));
   } catch (error) {
     console.error("Error handling successful checkout:", error);
-    return NextResponse.redirect(new URL("/error", request.url));
+    return NextResponse.redirect(new URL(`/${teamId}/error`, request.url));
   }
 }
