@@ -44,6 +44,20 @@ export const projects = pgTable("projects", {
   deletedAt: timestamp("deleted_at"),
 });
 
+export const imageStorages = pgTable("image_storages", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id")
+    .notNull()
+    .references(() => projects.id),
+  name: varchar("name", { length: 100 }).notNull(),
+  url: text("url").notNull(),
+  size: integer("size"),
+  mimeType: varchar("mime_type", { length: 100 }),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  deletedAt: timestamp("deleted_at"),
+});
+
 export const teamMembers = pgTable("team_members", {
   id: serial("id").primaryKey(),
   userId: integer("user_id")
@@ -88,10 +102,18 @@ export const teamsRelations = relations(teams, ({ many }) => ({
   projects: many(projects),
 }));
 
-export const projectsRelations = relations(projects, ({ one }) => ({
+export const projectsRelations = relations(projects, ({ one, many }) => ({
   team: one(teams, {
     fields: [projects.teamId],
     references: [teams.id],
+  }),
+  imageStorages: many(imageStorages),
+}));
+
+export const imageStoragesRelations = relations(imageStorages, ({ one }) => ({
+  project: one(projects, {
+    fields: [imageStorages.projectId],
+    references: [projects.id],
   }),
 }));
 
@@ -139,6 +161,8 @@ export type Team = typeof teams.$inferSelect;
 export type NewTeam = typeof teams.$inferInsert;
 export type Project = typeof projects.$inferSelect;
 export type NewProject = typeof projects.$inferInsert;
+export type ImageStorage = typeof imageStorages.$inferSelect;
+export type NewImageStorage = typeof imageStorages.$inferInsert;
 export type TeamMember = typeof teamMembers.$inferSelect;
 export type NewTeamMember = typeof teamMembers.$inferInsert;
 export type ActivityLog = typeof activityLogs.$inferSelect;
@@ -165,4 +189,6 @@ export enum ActivityType {
   CREATE_PROJECT = "CREATE_PROJECT",
   UPDATE_PROJECT = "UPDATE_PROJECT",
   DELETE_PROJECT = "DELETE_PROJECT",
+  UPLOAD_IMAGE = "UPLOAD_IMAGE",
+  DELETE_IMAGE = "DELETE_IMAGE",
 }

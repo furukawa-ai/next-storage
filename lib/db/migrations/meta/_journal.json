@@ -15,6 +15,13 @@
       "when": 1740952840878,
       "tag": "0001_huge_hex",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1740953251749,
+      "tag": "0002_old_odin",
+      "breakpoints": true
     }
   ]
 }
