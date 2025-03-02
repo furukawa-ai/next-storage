@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { db } from "./drizzle";
 import {
   activityLogs,
-  imageStorages,
+  images,
   projects,
   teamMembers,
   teams,
@@ -209,26 +209,19 @@ export async function deleteProject(projectId: number) {
 
 // Image storage related queries
 export async function getImagesForProject(projectId: number) {
-  return await db
+  return db
     .select()
-    .from(imageStorages)
-    .where(
-      and(
-        eq(imageStorages.projectId, projectId),
-        isNull(imageStorages.deletedAt)
-      )
-    )
-    .orderBy(desc(imageStorages.createdAt));
+    .from(images)
+    .where(and(eq(images.projectId, projectId), isNull(images.deletedAt)))
+    .orderBy(desc(images.createdAt));
 }
 
 export async function getImageById(imageId: number) {
-  const result = await db
+  return db
     .select()
-    .from(imageStorages)
-    .where(and(eq(imageStorages.id, imageId), isNull(imageStorages.deletedAt)))
-    .limit(1);
-
-  return result.length > 0 ? result[0] : null;
+    .from(images)
+    .where(and(eq(images.id, imageId), isNull(images.deletedAt)))
+    .then((res) => res[0] || null);
 }
 
 export async function createImage(
@@ -240,20 +233,14 @@ export async function createImage(
     mimeType?: string;
   }
 ) {
-  const result = await db
-    .insert(imageStorages)
+  return db
+    .insert(images)
     .values({
       projectId,
-      name: imageData.name,
-      url: imageData.url,
-      size: imageData.size,
-      mimeType: imageData.mimeType,
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      ...imageData,
     })
-    .returning();
-
-  return result[0];
+    .returning()
+    .then((res) => res[0]);
 }
 
 export async function updateImage(
@@ -265,24 +252,24 @@ export async function updateImage(
     mimeType?: string;
   }
 ) {
-  const result = await db
-    .update(imageStorages)
+  return db
+    .update(images)
     .set({
       ...imageData,
       updatedAt: new Date(),
     })
-    .where(and(eq(imageStorages.id, imageId), isNull(imageStorages.deletedAt)))
-    .returning();
-
-  return result[0];
+    .where(and(eq(images.id, imageId), isNull(images.deletedAt)))
+    .returning()
+    .then((res) => res[0]);
 }
 
 export async function deleteImage(imageId: number) {
-  await db
-    .update(imageStorages)
+  return db
+    .update(images)
     .set({
       deletedAt: new Date(),
-      updatedAt: new Date(),
     })
-    .where(eq(imageStorages.id, imageId));
+    .where(eq(images.id, imageId))
+    .returning()
+    .then((res) => res[0]);
 }

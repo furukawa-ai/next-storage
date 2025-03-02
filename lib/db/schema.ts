@@ -44,7 +44,7 @@ export const projects = pgTable("projects", {
   deletedAt: timestamp("deleted_at"),
 });
 
-export const imageStorages = pgTable("image_storages", {
+export const images = pgTable("images", {
   id: serial("id").primaryKey(),
   projectId: integer("project_id")
     .notNull()
@@ -107,12 +107,12 @@ export const projectsRelations = relations(projects, ({ one, many }) => ({
     fields: [projects.teamId],
     references: [teams.id],
   }),
-  imageStorages: many(imageStorages),
+  images: many(images),
 }));
 
-export const imageStoragesRelations = relations(imageStorages, ({ one }) => ({
+export const imagesRelations = relations(images, ({ one }) => ({
   project: one(projects, {
-    fields: [imageStorages.projectId],
+    fields: [images.projectId],
     references: [projects.id],
   }),
 }));
@@ -161,8 +161,8 @@ export type Team = typeof teams.$inferSelect;
 export type NewTeam = typeof teams.$inferInsert;
 export type Project = typeof projects.$inferSelect;
 export type NewProject = typeof projects.$inferInsert;
-export type ImageStorage = typeof imageStorages.$inferSelect;
-export type NewImageStorage = typeof imageStorages.$inferInsert;
+export type ImageStorage = typeof images.$inferSelect;
+export type NewImageStorage = typeof images.$inferInsert;
 export type TeamMember = typeof teamMembers.$inferSelect;
 export type NewTeamMember = typeof teamMembers.$inferInsert;
 export type ActivityLog = typeof activityLogs.$inferSelect;
