@@ -135,6 +135,16 @@ export async function getTeamForUser(userId: number) {
   return result?.teamMembers[0]?.team || null;
 }
 
+export async function getTeamById(teamId: number) {
+  const result = await db
+    .select()
+    .from(teams)
+    .where(eq(teams.id, teamId))
+    .limit(1);
+
+  return result.length > 0 ? result[0] : null;
+}
+
 // Project-related queries
 export async function getProjectsForTeam(teamId: number) {
   return await db
