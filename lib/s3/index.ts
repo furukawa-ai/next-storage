@@ -1,0 +1,186 @@
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { createImage, deleteImage } from "../db/queries";
+
+// Initialize S3 client with Supabase S3-compatible storage
+const s3Client = new S3Client({
+  region: "auto",
+  endpoint: process.env.S3_URL,
+  credentials: {
+    accessKeyId: process.env.S3_ACCESS_KEY || "",
+    secretAccessKey: process.env.S3_SECRET_KEY || "",
+  },
+  forcePathStyle: true, // Required for Supabase Storage
+});
+
+// Default bucket name
+const BUCKET_NAME = "images";
+
+/**
+ * Generate a presigned URL for uploading a file to S3
+ */
+export async function generateUploadUrl(
+  fileName: string,
+  contentType: string,
+  expiresIn = 3600
+) {
+  const key = `${Date.now()}-${fileName}`;
+
+  const command = new PutObjectCommand({
+    Bucket: BUCKET_NAME,
+    Key: key,
+    ContentType: contentType,
+  });
+
+  try {
+    const signedUrl = await getSignedUrl(s3Client, command, { expiresIn });
+    return {
+      signedUrl,
+      key,
+    };
+  } catch (error) {
+    console.error("Error generating upload URL:", error);
+    throw new Error("Failed to generate upload URL");
+  }
+}
+
+/**
+ * Generate a presigned URL for downloading a file from S3
+ */
+export async function generateDownloadUrl(key: string, expiresIn = 3600) {
+  const command = new GetObjectCommand({
+    Bucket: BUCKET_NAME,
+    Key: key,
+  });
+
+  try {
+    const signedUrl = await getSignedUrl(s3Client, command, { expiresIn });
+    return signedUrl;
+  } catch (error) {
+    console.error("Error generating download URL:", error);
+    throw new Error("Failed to generate download URL");
+  }
+}
+
+/**
+ * Delete a file from S3
+ */
+export async function deleteFileFromS3(key: string) {
+  const command = new DeleteObjectCommand({
+    Bucket: BUCKET_NAME,
+    Key: key,
+  });
+
+  try {
+    await s3Client.send(command);
+    return true;
+  } catch (error) {
+    console.error("Error deleting file from S3:", error);
+    throw new Error("Failed to delete file from S3");
+  }
+}
+
+/**
+ * Extract the key from a full S3 URL
+ */
+export function extractKeyFromUrl(url: string): string {
+  try {
+    const urlObj = new URL(url);
+    // Remove the leading slash if present
+    const pathname = urlObj.pathname.startsWith("/")
+      ? urlObj.pathname.substring(1)
+      : urlObj.pathname;
+
+    // For paths like /storage/v1/s3/object/bucket-name/key
+    const parts = pathname.split("/");
+    if (
+      parts.includes("object") &&
+      parts.length > parts.indexOf("object") + 2
+    ) {
+      // Skip 'object' and bucket name to get the key
+      return parts.slice(parts.indexOf("object") + 2).join("/");
+    }
+
+    return pathname;
+  } catch (error) {
+    console.error("Error extracting key from URL:", error);
+    return url;
+  }
+}
+
+/**
+ * Upload a file to S3 and store its metadata in the database
+ */
+export async function uploadAndStoreImage(
+  projectId: number,
+  fileName: string,
+  contentType: string,
+  fileSize: number
+) {
+  try {
+    // Generate upload URL
+    const { signedUrl, key } = await generateUploadUrl(fileName, contentType);
+
+    // Construct the permanent URL for the file
+    const baseUrl = process.env.S3_URL || "";
+    const permanentUrl = `${baseUrl}/object/${BUCKET_NAME}/${key}`;
+
+    // Store image metadata in the database
+    const image = await createImage(projectId, {
+      name: fileName,
+      url: permanentUrl,
+      size: fileSize,
+      mimeType: contentType,
+    });
+
+    return {
+      image,
+      uploadUrl: signedUrl,
+    };
+  } catch (error) {
+    console.error("Error uploading and storing image:", error);
+    throw new Error("Failed to upload and store image");
+  }
+}
+
+/**
+ * Delete an image from S3 and update the database
+ */
+export async function deleteImageWithFile(imageId: number, url: string) {
+  try {
+    // Extract the key from the URL
+    const key = extractKeyFromUrl(url);
+
+    // Delete the file from S3
+    await deleteFileFromS3(key);
+
+    // Update the database
+    await deleteImage(imageId);
+
+    return true;
+  } catch (error) {
+    console.error("Error deleting image with file:", error);
+    throw new Error("Failed to delete image with file");
+  }
+}
+
+/**
+ * Get a temporary download URL for an image
+ */
+export async function getImageDownloadUrl(url: string, expiresIn = 3600) {
+  try {
+    // Extract the key from the URL
+    const key = extractKeyFromUrl(url);
+
+    // Generate a download URL
+    return await generateDownloadUrl(key, expiresIn);
+  } catch (error) {
+    console.error("Error getting image download URL:", error);
+    throw new Error("Failed to get image download URL");
+  }
+}
