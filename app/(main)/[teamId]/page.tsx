@@ -9,7 +9,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { PlusCircle, FolderOpen } from "lucide-react";
+import { FolderOpen } from "lucide-react";
+import { CreateProject } from "./create-project";
 
 export default async function TeamPage({
   params,
@@ -26,10 +27,7 @@ export default async function TeamPage({
         <h1 className="text-2xl font-bold text-gray-900">
           {team?.name} Projects
         </h1>
-        <Button className="bg-orange-500 hover:bg-orange-600">
-          <PlusCircle className="mr-2 h-4 w-4" />
-          Create Project
-        </Button>
+        <CreateProject teamId={teamId} />
       </div>
 
       {projects.length === 0 ? (
@@ -40,10 +38,7 @@ export default async function TeamPage({
           <p className="text-gray-500 mb-6">
             Create your first project to get started
           </p>
-          <Button className="bg-orange-500 hover:bg-orange-600">
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Create Project
-          </Button>
+          <CreateProject teamId={teamId} />
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
