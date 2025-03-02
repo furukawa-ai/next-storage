@@ -1,11 +1,11 @@
-import { desc, and, eq, isNull } from 'drizzle-orm';
-import { db } from './drizzle';
-import { activityLogs, teamMembers, teams, users } from './schema';
-import { cookies } from 'next/headers';
-import { verifyToken } from '@/lib/auth/session';
+import { verifyToken } from "@/lib/auth/session";
+import { and, desc, eq, isNull } from "drizzle-orm";
+import { cookies } from "next/headers";
+import { db } from "./drizzle";
+import { activityLogs, projects, teamMembers, teams, users } from "./schema";
 
 export async function getUser() {
-  const sessionCookie = (await cookies()).get('session');
+  const sessionCookie = (await cookies()).get("session");
   if (!sessionCookie || !sessionCookie.value) {
     return null;
   }
@@ -14,7 +14,7 @@ export async function getUser() {
   if (
     !sessionData ||
     !sessionData.user ||
-    typeof sessionData.user.id !== 'number'
+    typeof sessionData.user.id !== "number"
   ) {
     return null;
   }
@@ -81,7 +81,7 @@ export async function getUserWithTeam(userId: number) {
 export async function getActivityLogs() {
   const user = await getUser();
   if (!user) {
-    throw new Error('User not authenticated');
+    throw new Error("User not authenticated");
   }
 
   return await db
@@ -126,4 +126,76 @@ export async function getTeamForUser(userId: number) {
   });
 
   return result?.teamMembers[0]?.team || null;
+}
+
+// Project-related queries
+export async function getProjectsForTeam(teamId: number) {
+  return await db
+    .select()
+    .from(projects)
+    .where(and(eq(projects.teamId, teamId), isNull(projects.deletedAt)))
+    .orderBy(desc(projects.updatedAt));
+}
+
+export async function getProjectById(projectId: number) {
+  const result = await db
+    .select()
+    .from(projects)
+    .where(and(eq(projects.id, projectId), isNull(projects.deletedAt)))
+    .limit(1);
+
+  return result.length > 0 ? result[0] : null;
+}
+
+export async function createProject(
+  teamId: number,
+  projectData: {
+    name: string;
+    description?: string;
+    status?: string;
+  }
+) {
+  const result = await db
+    .insert(projects)
+    .values({
+      teamId,
+      name: projectData.name,
+      description: projectData.description,
+      status: projectData.status || "active",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    })
+    .returning();
+
+  return result[0];
+}
+
+export async function updateProject(
+  projectId: number,
+  projectData: {
+    name?: string;
+    description?: string;
+    status?: string;
+  }
+) {
+  const result = await db
+    .update(projects)
+    .set({
+      ...projectData,
+      updatedAt: new Date(),
+    })
+    .where(and(eq(projects.id, projectId), isNull(projects.deletedAt)))
+    .returning();
+
+  return result[0];
+}
+
+export async function deleteProject(projectId: number) {
+  await db
+    .update(projects)
+    .set({
+      deletedAt: new Date(),
+      updatedAt: new Date(),
+    })
+    .where(eq(projects.id, projectId));
 }
