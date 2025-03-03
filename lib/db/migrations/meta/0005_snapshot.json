@@ -239,22 +239,6 @@
     "vector": {
       "name": "vector",
       "schema": "extensions"
-    },
-    "pgmq": {
-      "name": "pgmq",
-      "schema": "pgmq"
-    },
-    "pg_net": {
-      "name": "pg_net",
-      "schema": "extensions"
-    },
-    "pg_cron": {
-      "name": "pg_cron",
-      "schema": "pg_cron"
-    },
-    "hstore": {
-      "name": "hstore",
-      "schema": "extensions"
     }
   }
 }
