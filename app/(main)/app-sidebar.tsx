@@ -48,8 +48,8 @@ export default function AppSidebar({ teams }: { teams: Team[] }) {
   ];
 
   const teamMenuItems = [
-    { url: `/teams/${teamId}/settings`, icon: Settings, title: "Settings" },
     { url: `/teams/${teamId}/projects`, icon: FolderOpen, title: "Projects" },
+    { url: `/teams/${teamId}/settings`, icon: Settings, title: "Settings" },
     { url: `/teams/${teamId}/activity`, icon: Activity, title: "Activity" },
     { url: `/teams/${teamId}/security`, icon: Shield, title: "Security" },
   ];

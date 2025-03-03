@@ -13,8 +13,8 @@ import { Loader2, PlusCircle } from "lucide-react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { use, useActionState } from "react";
-import { inviteTeamMember } from "@/app/(login)/actions";
 import { useUser } from "@/lib/auth";
+import { inviteTeamMember } from "./actions";
 
 type ActionState = {
   error?: string;
