@@ -1,118 +1,177 @@
 import { Button } from "@/components/ui/button";
 import {
-  ArrowRight,
-  CreditCard,
-  Database,
-  Image,
   AlertTriangle,
+  ArrowRight,
+  CheckCircle,
+  Image,
+  Users,
   Zap,
 } from "lucide-react";
 
+const fadeIn = {
+  initial: { opacity: 0, y: 20 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.5 },
+};
+
+const stats = [
+  { label: "Active Users", value: "10,000+", icon: Users },
+  { label: "Images Processed", value: "1M+", icon: Image },
+  { label: "Accuracy Rate", value: "99.9%", icon: CheckCircle },
+];
+
 export default function HomePage() {
   return (
-    <main>
-      <section className="py-20">
+    <main className="overflow-hidden">
+      <section className="relative py-6 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="lg:grid lg:grid-cols-12 lg:gap-8">
-            <div className="sm:text-center md:max-w-2xl md:mx-auto lg:col-span-6 lg:text-left">
-              <h1 className="text-4xl font-bold text-gray-900 tracking-tight sm:text-5xl md:text-6xl">
-                AI-Powered Image
-                <span className="block text-orange-500">Anomaly Detection</span>
-              </h1>
-              <p className="mt-3 text-base text-gray-500 sm:mt-5 sm:text-xl lg:text-lg xl:text-xl">
-                Detect anomalies in your images with our powerful AI platform.
-                Upload your images, leverage vector embeddings, and identify
-                irregularities with precision and speed.
-              </p>
-              <div className="mt-8 sm:max-w-lg sm:mx-auto sm:text-center lg:text-left lg:mx-0">
-                <a href="/teams">
-                  <Button className="bg-white hover:bg-gray-100 text-black border border-gray-200 rounded-full text-lg px-8 py-4 inline-flex items-center justify-center">
-                    Get Started
-                    <ArrowRight className="ml-2 h-5 w-5" />
-                  </Button>
-                </a>
-              </div>
-            </div>
-            <div className="mt-12 relative sm:max-w-lg sm:mx-auto lg:mt-0 lg:max-w-none lg:mx-0 lg:col-span-6 lg:flex lg:items-center">
-              <div className="w-full h-64 bg-gray-200 rounded-lg flex items-center justify-center">
-                <Image className="h-16 w-16 text-gray-400" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="py-16 bg-white w-full">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="lg:grid lg:grid-cols-3 lg:gap-8">
-            <div>
-              <div className="flex items-center justify-center h-12 w-12 rounded-md bg-orange-500 text-white">
-                <Image className="h-6 w-6" />
-              </div>
-              <div className="mt-5">
-                <h2 className="text-lg font-medium text-gray-900">
-                  Image Vector Embeddings
-                </h2>
-                <p className="mt-2 text-base text-gray-500">
-                  Transform your images into high-dimensional vector embeddings
-                  for powerful anomaly detection and pattern recognition.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-10 lg:mt-0">
-              <div className="flex items-center justify-center h-12 w-12 rounded-md bg-orange-500 text-white">
-                <AlertTriangle className="h-6 w-6" />
-              </div>
-              <div className="mt-5">
-                <h2 className="text-lg font-medium text-gray-900">
-                  Anomaly Detection
-                </h2>
-                <p className="mt-2 text-base text-gray-500">
-                  Automatically identify irregularities and outliers in your
-                  image datasets with our advanced machine learning algorithms.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-10 lg:mt-0">
-              <div className="flex items-center justify-center h-12 w-12 rounded-md bg-orange-500 text-white">
-                <Zap className="h-6 w-6" />
-              </div>
-              <div className="mt-5">
-                <h2 className="text-lg font-medium text-gray-900">
-                  Real-time Processing
-                </h2>
-                <p className="mt-2 text-base text-gray-500">
-                  Process and analyze your images in real-time, with instant
-                  feedback and anomaly detection results for immediate action.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="py-16 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-center">
-            <div>
-              <h2 className="text-3xl font-bold text-gray-900 sm:text-4xl">
-                Ready to detect image anomalies?
-              </h2>
-              <p className="mt-3 max-w-3xl text-lg text-gray-500">
-                Our platform provides everything you need to upload, process,
-                and analyze your images for anomaly detection. Start identifying
-                irregularities in your visual data today.
-              </p>
-            </div>
-            <div className="mt-8 lg:mt-0 flex justify-center lg:justify-end">
-              <a href="https://github.com/nextjs/saas-starter" target="_blank">
-                <Button className="bg-white hover:bg-gray-100 text-black border border-gray-200 rounded-full text-xl px-12 py-6 inline-flex items-center justify-center">
-                  Get started now
-                  <ArrowRight className="ml-3 h-6 w-6" />
+          <div className="sm:text-center md:max-w-2xl md:mx-auto lg:col-span-6 lg:text-left">
+            <h1 className="text-5xl font-bold text-gray-900 tracking-tight sm:text-6xl md:text-7xl">
+              AI-Powered Image
+              <span className="block text-orange-500 relative">
+                Anomaly Detection
+                <svg
+                  className="absolute -bottom-2 left-0 w-full"
+                  viewBox="0 0 300 12"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M1 5.5C62.3333 3.16667 196.6 0.3 299 8.5"
+                    stroke="#f97316"
+                    strokeWidth="2"
+                  />
+                </svg>
+              </span>
+            </h1>
+            <p className="mt-6 text-xl text-gray-500 leading-relaxed">
+              Transform your image analysis with cutting-edge AI technology. Our
+              platform leverages advanced vector embeddings to detect anomalies
+              with unparalleled accuracy and speed.
+            </p>
+            <div className="mt-10 flex flex-col sm:flex-row gap-4 sm:justify-center">
+              <a href="/teams">
+                <Button className="bg-orange-500 hover:bg-orange-600 text-white rounded-full text-lg px-8 py-4 inline-flex items-center justify-center shadow-lg shadow-orange-500/30 transition-all duration-200 hover:scale-105">
+                  Get Started
+                  <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </a>
+              <Button className="bg-white hover:bg-gray-50 text-gray-900 border border-gray-200 rounded-full text-lg px-8 py-4 inline-flex items-center justify-center">
+                Watch Demo
+                <svg
+                  className="ml-2 h-5 w-5"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path d="M8 6.82v10.36c0 .79.87 1.27 1.54.84l8.14-5.18c.62-.39.62-1.29 0-1.69L9.54 5.98C8.87 5.55 8 6.03 8 6.82z" />
+                </svg>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              {
+                icon: Image,
+                title: "Vector Embeddings",
+                description:
+                  "Transform images into high-dimensional vectors for precise pattern recognition and analysis.",
+              },
+              {
+                icon: AlertTriangle,
+                title: "Smart Detection",
+                description:
+                  "Automatically identify irregularities using state-of-the-art machine learning algorithms.",
+              },
+              {
+                icon: Zap,
+                title: "Real-time Processing",
+                description:
+                  "Get instant results with our lightning-fast processing engine and immediate feedback.",
+              },
+            ].map((feature, index) => (
+              <div
+                key={feature.title}
+                className="relative group"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: index * 0.1 }}
+              >
+                <div className="h-full bg-white rounded-2xl border border-gray-100 p-8 shadow-lg hover:shadow-xl transition-all duration-200 hover:-translate-y-1">
+                  <div className="flex items-center justify-center h-12 w-12 rounded-xl bg-orange-500 text-white mb-6">
+                    <feature.icon className="h-6 w-6" />
+                  </div>
+                  <h3 className="text-xl font-semibold text-gray-900 mb-3">
+                    {feature.title}
+                  </h3>
+                  <p className="text-gray-500 leading-relaxed">
+                    {feature.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="py-6 bg-gradient-to-br from-orange-50 to-purple-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="lg:grid lg:grid-cols-2 lg:gap-12 lg:items-center">
+            <div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.5 }}
+            >
+              <h2 className="text-4xl font-bold text-gray-900">
+                Ready to Transform Your Image Analysis?
+              </h2>
+              <p className="mt-6 text-xl text-gray-600 leading-relaxed">
+                Join thousands of companies using our platform to detect
+                anomalies, ensure quality control, and make data-driven
+                decisions.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-4">
+                <div className="flex items-center gap-2">
+                  <CheckCircle className="h-5 w-5 text-green-500" />
+                  <span className="text-gray-700">Free trial available</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <CheckCircle className="h-5 w-5 text-green-500" />
+                  <span className="text-gray-700">No credit card required</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <CheckCircle className="h-5 w-5 text-green-500" />
+                  <span className="text-gray-700">Cancel anytime</span>
+                </div>
+              </div>
+            </div>
+
+            <div
+              className="mt-12 lg:mt-0 flex justify-center lg:justify-end"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+            >
+              <div className="w-full max-w-md">
+                <div className="bg-white rounded-2xl shadow-xl p-8">
+                  <h3 className="text-2xl font-semibold text-gray-900 mb-6">
+                    Start Your Free Trial
+                  </h3>
+                  <a href="/teams">
+                    <Button className="w-full bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-lg px-8 py-4 shadow-lg shadow-orange-500/30 transition-all duration-200 hover:scale-105">
+                      Get Started Now
+                      <ArrowRight className="ml-2 h-5 w-5" />
+                    </Button>
+                  </a>
+                  <p className="mt-4 text-sm text-center text-gray-500">
+                    No credit card required
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
