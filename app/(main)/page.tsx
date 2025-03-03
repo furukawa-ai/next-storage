@@ -94,13 +94,7 @@ export default function HomePage() {
                   "Get instant results with our lightning-fast processing engine and immediate feedback.",
               },
             ].map((feature, index) => (
-              <div
-                key={feature.title}
-                className="relative group"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-              >
+              <div key={feature.title} className="relative group">
                 <div className="h-full bg-white rounded-2xl border border-gray-100 p-8 shadow-lg hover:shadow-xl transition-all duration-200 hover:-translate-y-1">
                   <div className="flex items-center justify-center h-12 w-12 rounded-xl bg-orange-500 text-white mb-6">
                     <feature.icon className="h-6 w-6" />
@@ -121,11 +115,7 @@ export default function HomePage() {
       <section className="py-6 bg-gradient-to-br from-orange-50 to-purple-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="lg:grid lg:grid-cols-2 lg:gap-12 lg:items-center">
-            <div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5 }}
-            >
+            <div>
               <h2 className="text-4xl font-bold text-gray-900">
                 Ready to Transform Your Image Analysis?
               </h2>
@@ -150,12 +140,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div
-              className="mt-12 lg:mt-0 flex justify-center lg:justify-end"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-            >
+            <div>
               <div className="w-full max-w-md">
                 <div className="bg-white rounded-2xl shadow-xl p-8">
                   <h3 className="text-2xl font-semibold text-gray-900 mb-6">
