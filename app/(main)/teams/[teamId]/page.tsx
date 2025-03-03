@@ -20,13 +20,13 @@ export default async function TeamPage({
   params: Promise<{ teamId: string }>;
 }) {
   const { teamId } = await params;
-  const team = await getTeamById(Number(teamId));
+  const team = await getTeamById(parseInt(teamId));
 
   if (!team) {
     notFound();
   }
 
-  const projects = await getProjectsForTeam(Number(teamId));
+  const projects = await getProjectsForTeam(parseInt(teamId));
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

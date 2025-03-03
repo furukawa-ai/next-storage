@@ -1,7 +1,5 @@
-import { getAllTeams } from "@/lib/db/queries/teams";
 import { getUser } from "@/lib/db/queries/users";
-import { TeamDataWithMembers, User } from "@/lib/db/schema";
-import { redirect } from "next/navigation";
+import { User } from "@/lib/db/schema";
 import { z } from "zod";
 
 export type ActionState = {
@@ -54,23 +52,23 @@ export function validatedActionWithUser<S extends z.ZodType<any, any>, T>(
   };
 }
 
-type ActionWithTeamFunction<T> = (
-  formData: FormData,
-  team: TeamDataWithMembers
-) => Promise<T>;
+// type ActionWithTeamFunction<T> = (
+//   formData: FormData,
+//   team: TeamDataWithMembers
+// ) => Promise<T>;
 
-export function withTeam<T>(action: ActionWithTeamFunction<T>) {
-  return async (formData: FormData): Promise<T> => {
-    const user = await getUser();
-    if (!user) {
-      redirect("/sign-in");
-    }
+// export function withTeam<T>(action: ActionWithTeamFunction<T>) {
+//   return async (formData: FormData): Promise<T> => {
+//     const user = await getUser();
+//     if (!user) {
+//       redirect("/sign-in");
+//     }
 
-    const team = await getAllTeams(user.id);
-    if (!team) {
-      throw new Error("Team not found");
-    }
+//     const team = await getAllTeams(user.id);
+//     if (!team) {
+//       throw new Error("Team not found");
+//     }
 
-    return action(formData, team);
-  };
-}
+//     return action(formData, team);
+//   };
+// }

@@ -34,7 +34,7 @@ export default async function TeamsPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {teams && teams.length > 0 ? (
+        {teams.length > 0 ? (
           teams.map((team) => (
             <Card key={team.id} className="overflow-hidden">
               <CardHeader className="pb-3">

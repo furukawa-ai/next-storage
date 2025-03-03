@@ -3,9 +3,21 @@ import { db } from "../drizzle";
 import { teams, users } from "../schema";
 
 export async function getTeamById(teamId: number) {
-  return await db.query.teams.findFirst({
+  const team = await db.query.teams.findFirst({
     where: eq(teams.id, teamId),
+    with: {
+      teamMembers: {
+        with: {
+          user: true,
+        },
+      },
+    },
   });
+  if (!team) {
+    throw new Error("Team not found");
+  }
+
+  return team;
 }
 
 export async function getTeamByStripeCustomerId(customerId: string) {
@@ -37,7 +49,7 @@ export async function updateTeamSubscription(
 }
 
 export async function getAllTeams(userId: number) {
-  const result = await db.query.users.findFirst({
+  const user = await db.query.users.findFirst({
     where: eq(users.id, userId),
     with: {
       teamMembers: {
@@ -62,5 +74,5 @@ export async function getAllTeams(userId: number) {
     },
   });
 
-  return result?.teamMembers[0]?.team || null;
+  return user?.teamMembers.map((member) => member.team) || [];
 }
