@@ -29,7 +29,7 @@ export default async function TeamPage({
   const projects = await getProjectsForTeam(parseInt(teamId));
 
   return (
-    <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-4">
+    <div className="p-4 flex-1 space-y-4">
       <div className="flex items-center gap-2">
         <h1 className="text-2xl font-bold text-gray-900">
           {team.name} Projects

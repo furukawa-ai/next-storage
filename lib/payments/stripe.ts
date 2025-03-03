@@ -48,7 +48,7 @@ export async function createCheckoutSession({
 
 export async function createCustomerPortalSession(team: Team) {
   if (!team.stripeCustomerId || !team.stripeProductId) {
-    redirect("/pricing");
+    redirect(`/teams/${team.id}/pricing`);
   }
 
   let configuration: Stripe.BillingPortal.Configuration;

@@ -10,6 +10,8 @@ import {
   User2,
   CreditCard,
   Settings,
+  Users,
+  Mail,
 } from "lucide-react";
 import {
   Sidebar,
@@ -39,10 +41,12 @@ export default function AppSidebar({ teams }: { teams: Team[] }) {
   const { userPromise } = useUser();
   const user = use(userPromise);
   const { toggleSidebar } = useSidebar();
-  const isTeamsPage = pathname.startsWith("/teams/");
+  const isTeamPage = pathname.startsWith("/teams/");
+  const isTeamsPage = pathname.startsWith("/teams") && !isTeamPage;
   const isSettingsPage = pathname.startsWith("/settings");
 
   const userMenuItems = [
+    { url: "/teams", icon: Users, title: "Teams" },
     { url: "/settings/account", icon: User2, title: "Account" },
     { url: "/settings/billing", icon: CreditCard, title: "Billing" },
   ];
@@ -52,6 +56,7 @@ export default function AppSidebar({ teams }: { teams: Team[] }) {
     { url: `/teams/${teamId}/settings`, icon: Settings, title: "Settings" },
     { url: `/teams/${teamId}/activity`, icon: Activity, title: "Activity" },
     { url: `/teams/${teamId}/security`, icon: Shield, title: "Security" },
+    { url: `/teams/${teamId}/pricing`, icon: CreditCard, title: "Pricing" },
   ];
 
   const projectMenuItems = [
@@ -81,9 +86,9 @@ export default function AppSidebar({ teams }: { teams: Team[] }) {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        {isSettingsPage && (
+        {(isSettingsPage || isTeamsPage) && (
           <SidebarGroup>
-            <SidebarGroupLabel>User Settings</SidebarGroupLabel>
+            <SidebarGroupLabel>User Menu</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {userMenuItems.map((item) => (
@@ -100,7 +105,7 @@ export default function AppSidebar({ teams }: { teams: Team[] }) {
             </SidebarGroupContent>
           </SidebarGroup>
         )}
-        {isTeamsPage && (
+        {isTeamPage && (
           <SidebarGroup>
             <SidebarGroupLabel>Team Menu</SidebarGroupLabel>
             <SidebarGroupContent>

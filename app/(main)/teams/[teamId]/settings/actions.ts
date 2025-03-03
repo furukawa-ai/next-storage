@@ -5,8 +5,17 @@ import { db } from "@/lib/db/drizzle";
 import { logActivity } from "@/lib/db/queries/activity-logs";
 import { getTeamById } from "@/lib/db/queries/teams";
 import { ActivityType, invitations, teamMembers, users } from "@/lib/db/schema";
+import { createCustomerPortalSession } from "@/lib/payments/stripe";
 import { and, eq } from "drizzle-orm";
+import { redirect } from "next/navigation";
 import { z } from "zod";
+
+export const customerPortalAction = async (formData: FormData) => {
+  const teamId = formData.get("teamId") as string;
+  const team = await getTeamById(parseInt(teamId));
+  const portalSession = await createCustomerPortalSession(team);
+  redirect(portalSession.url);
+};
 
 const inviteTeamMemberSchema = z.object({
   email: z.string().email("Invalid email address"),
