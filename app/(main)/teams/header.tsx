@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { use, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { CircleIcon, Home, LogOut } from "lucide-react";
+import { ChevronDown, CircleIcon, Home, LogOut } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,12 +17,11 @@ import { useRouter, usePathname } from "next/navigation";
 import { useParams } from "next/navigation";
 import { Team } from "@/lib/db/schema";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbList,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
 
 interface HeaderProps {
   teams: Team[];
@@ -35,7 +34,10 @@ export function Header({ teams }: HeaderProps) {
   const router = useRouter();
   const params = useParams();
   const pathname = usePathname();
-  const isTeamPage = pathname.startsWith("/teams/");
+  const isDeeperThanTeams = pathname.startsWith("/teams");
+  const isDeeperThanTeam = pathname.startsWith("/teams/");
+  const isDeeperThanProjects = pathname.includes("/projects");
+  const isDeeperThanProject = pathname.includes("/projects/");
 
   async function handleSignOut() {
     await signOut();
@@ -43,37 +45,66 @@ export function Header({ teams }: HeaderProps) {
     router.push("/");
   }
 
-  function handleTeamChange(teamId: string) {
-    router.push(`/teams/${teamId}`);
-  }
-
   return (
     <header className="border-b border-gray-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+      <div className="h-[3rem] px-4 flex justify-between items-center">
         <div className="flex items-center gap-4">
-          <Link href="/" className="flex items-center">
-            <CircleIcon className="h-6 w-6 text-orange-500" />
-            <span className="ml-2 text-xl font-semibold text-gray-900">
-              NextStorage
-            </span>
-          </Link>
-          {isTeamPage && teams.length > 0 && (
-            <Select
-              value={params.teamId as string}
-              onValueChange={handleTeamChange}
-            >
-              <SelectTrigger className="w-[200px]">
-                <SelectValue placeholder="Select team" />
-              </SelectTrigger>
-              <SelectContent>
-                {teams.map((team) => (
-                  <SelectItem key={team.id} value={team.id.toString()}>
-                    {team.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
+          <Breadcrumb>
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <Link href="/" className="flex items-center gap-2">
+                  <CircleIcon className="h-4 w-4 text-orange-500" />
+                  <span className="font-semibold">NextStorage</span>
+                </Link>
+              </BreadcrumbItem>
+              {isDeeperThanTeams && <BreadcrumbSeparator />}
+              {isDeeperThanTeams && (
+                <BreadcrumbItem>
+                  <Link href="/teams" className="flex items-center gap-2">
+                    <span>Teams</span>
+                  </Link>
+                </BreadcrumbItem>
+              )}
+              {isDeeperThanTeam && <BreadcrumbSeparator />}
+              {isDeeperThanTeam && (
+                <BreadcrumbItem>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger className="flex items-center gap-1">
+                      <span className="truncate w-24">
+                        {teams.find(
+                          (t) => t.id === parseInt(params.teamId as string)
+                        )?.name || "Select Team"}
+                      </span>
+                      <ChevronDown className="ml-auto" />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="w-[--radix-popper-anchor-width]">
+                      {teams.map((team) => (
+                        <Link href={`/teams/${team.id}`} key={team.id}>
+                          <DropdownMenuItem>
+                            <span>{team.name}</span>
+                          </DropdownMenuItem>
+                        </Link>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </BreadcrumbItem>
+              )}
+              {isDeeperThanProjects && <BreadcrumbSeparator />}
+              {isDeeperThanProjects && (
+                <BreadcrumbItem>
+                  <Link href="/projects" className="flex items-center gap-2">
+                    <span>Projects</span>
+                  </Link>
+                </BreadcrumbItem>
+              )}
+              {isDeeperThanProject && <BreadcrumbSeparator />}
+              {isDeeperThanProject && (
+                <BreadcrumbItem>
+                  <span>{params.projectId}</span>
+                </BreadcrumbItem>
+              )}
+            </BreadcrumbList>
+          </Breadcrumb>
         </div>
         <div className="flex items-center space-x-4">
           {user ? (

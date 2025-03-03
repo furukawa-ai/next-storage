@@ -12,8 +12,8 @@ import {
   LogOut,
   CreditCard,
   CircleIcon,
-  ToggleLeft,
   SidebarClose,
+  Image,
 } from "lucide-react";
 import {
   Sidebar,
@@ -46,16 +46,25 @@ export default function AppSidebar({ teams }: { teams: Team[] }) {
   const pathname = usePathname();
   const params = useParams();
   const teamId = params.teamId as string;
+  const projectId = params.projectId as string;
   const router = useRouter();
   const { userPromise } = useUser();
   const user = use(userPromise);
   const { toggleSidebar } = useSidebar();
 
-  const items = [
+  const teamMenuItems = [
     { url: `/teams/${teamId}/projects`, icon: FolderOpen, title: "Projects" },
     { url: `/teams/${teamId}/general`, icon: Settings, title: "General" },
     { url: `/teams/${teamId}/activity`, icon: Activity, title: "Activity" },
     { url: `/teams/${teamId}/security`, icon: Shield, title: "Security" },
+  ];
+
+  const projectMenuItems = [
+    {
+      url: `/teams/${teamId}/projects/${projectId}/images`,
+      icon: Image,
+      title: "Images",
+    },
   ];
 
   async function handleSignOut() {
@@ -65,52 +74,24 @@ export default function AppSidebar({ teams }: { teams: Team[] }) {
   }
 
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible="icon" className="relative h-[calc(100vh-3rem)]">
       <SidebarHeader>
         <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton asChild>
-              <Link href="/" className="flex items-center gap-2">
-                <CircleIcon className="h-4 w-4 text-orange-500" />
-                <span className="font-semibold group-data-[collapsible=icon]:hidden">
-                  NextStorage
-                </span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
           <SidebarMenuItem>
             <SidebarMenuButton onClick={toggleSidebar}>
               <SidebarClose className="h-4 w-4" />
               <span>Dashboard</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
-          <SidebarMenuItem className="group-data-[collapsible=icon]:hidden">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <SidebarMenuButton>
-                  Select Workspace
-                  <ChevronDown className="ml-auto" />
-                </SidebarMenuButton>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-[--radix-popper-anchor-width]">
-                {teams.map((team) => (
-                  <Link href={`/teams/${team.id}`} key={team.id}>
-                    <DropdownMenuItem>
-                      <span>{team.name}</span>
-                    </DropdownMenuItem>
-                  </Link>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Team Level Menu</SidebarGroupLabel>
+          <SidebarGroupLabel>Team Menu</SidebarGroupLabel>
+
           <SidebarGroupContent>
             <SidebarMenu>
-              {items.map((item) => (
+              {teamMenuItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild isActive={pathname === item.url}>
                     <Link href={item.url}>

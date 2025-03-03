@@ -13,7 +13,7 @@ export default async function Layout({
   const teams = await getAllTeams(user.id);
   return (
     <section className="flex flex-col min-h-screen">
-      {/* <Header teams={teams} /> */}
+      <Header teams={teams} />
       {children}
     </section>
   );
