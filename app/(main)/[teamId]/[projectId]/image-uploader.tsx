@@ -10,8 +10,8 @@ export function ImageUploader({
   teamId,
   projectId,
 }: {
-  teamId: number;
-  projectId: number;
+  teamId: string;
+  projectId: string;
 }) {
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -26,17 +26,20 @@ export function ImageUploader({
 
     try {
       // Step 1: Get a pre-signed URL from the server
-      const response = await fetch(`/api/projects/${projectId}/images`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          fileName: file.name,
-          contentType: file.type,
-          fileSize: file.size,
-        }),
-      });
+      const response = await fetch(
+        `/api/projects/${projectId}/images?teamId=${teamId}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            fileName: file.name,
+            contentType: file.type,
+            fileSize: file.size,
+          }),
+        }
+      );
 
       if (!response.ok) {
         const error = await response.json();
@@ -55,6 +58,7 @@ export function ImageUploader({
       });
 
       if (!uploadResponse.ok) {
+        console.log(uploadResponse);
         throw new Error("Failed to upload file");
       }
 

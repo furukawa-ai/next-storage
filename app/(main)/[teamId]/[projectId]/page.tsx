@@ -9,21 +9,21 @@ import {
 } from "@/components/ui/card";
 import { Download, Trash2, Upload } from "lucide-react";
 import { ImageUploader } from "./image-uploader";
-import Image from "next/image";
 import { ImageStorage } from "@/lib/db/schema";
 import { DeleteImageButton } from "./delete-image-button";
+import { Loader2 } from "lucide-react";
+import { ImagePreview } from "@/components/image-preview";
 
 export default async function ProjectPage({
   params,
 }: {
-  params: { teamId: string; projectId: string };
+  params: Promise<{ teamId: string; projectId: string }>;
 }) {
-  const teamId = Number(params.teamId);
-  const projectId = Number(params.projectId);
+  const { teamId, projectId } = await params;
 
   // Fetch project details and images
-  const project = await getProjectById(projectId);
-  const images = await getImagesForProject(projectId);
+  const project = await getProjectById(parseInt(projectId));
+  const images = await getImagesForProject(parseInt(projectId));
 
   if (!project) {
     return (
@@ -90,19 +90,13 @@ function ImageCard({
   projectId,
 }: {
   image: ImageStorage;
-  teamId: number;
-  projectId: number;
+  teamId: string;
+  projectId: string;
 }) {
   return (
     <Card className="overflow-hidden flex flex-col">
       <div className="relative aspect-square w-full overflow-hidden">
-        <Image
-          src={image.url}
-          alt={image.name}
-          fill
-          className="object-cover"
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-        />
+        <ImagePreview fileName={image.name} className="aspect-square w-full" />
       </div>
       <CardHeader className="pb-2">
         <CardTitle className="text-sm truncate" title={image.name}>
@@ -130,7 +124,7 @@ function ImageCard({
           <Download className="h-4 w-4" />
         </a>
         <DeleteImageButton
-          imageId={image.id}
+          imageId={image.id.toString()}
           teamId={teamId}
           projectId={projectId}
         />

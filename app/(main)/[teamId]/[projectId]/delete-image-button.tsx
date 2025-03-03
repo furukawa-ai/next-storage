@@ -21,9 +21,9 @@ export function DeleteImageButton({
   teamId,
   projectId,
 }: {
-  imageId: number;
-  teamId: number;
-  projectId: number;
+  imageId: string;
+  teamId: string;
+  projectId: string;
 }) {
   const [isDeleting, setIsDeleting] = useState(false);
   const router = useRouter();
@@ -32,7 +32,7 @@ export function DeleteImageButton({
     setIsDeleting(true);
     try {
       const response = await fetch(
-        `/api/projects/${projectId}/images?imageId=${imageId}`,
+        `/api/projects/${projectId}/images?imageId=${imageId}&teamId=${teamId}`,
         {
           method: "DELETE",
         }
