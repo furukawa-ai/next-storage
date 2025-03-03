@@ -241,6 +241,7 @@ export async function createImage(
     key: string;
     size?: number;
     mimeType?: string;
+    embedding?: number[];
   }
 ) {
   return db

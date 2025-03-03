@@ -166,3 +166,29 @@ export async function getImageDownloadUrl(key: string, expiresIn = 3600) {
     throw new Error("Failed to get image download URL");
   }
 }
+
+/**
+ * Save a file directly to S3 (for server-side uploads)
+ */
+export async function saveFileToS3(
+  fileName: string,
+  fileBuffer: Buffer,
+  contentType: string
+) {
+  const key = `${Date.now()}-${fileName}`;
+  const Bucket = process.env.S3_BUCKET_NAME;
+
+  const command = new PutObjectCommand({
+    Bucket,
+    Key: key,
+    Body: fileBuffer,
+    ContentType: contentType,
+  });
+
+  await s3Client.send(command);
+
+  return {
+    key,
+    url: `${process.env.S3_URL?.replace(/\/$/, "")}/${Bucket}/${key}`,
+  };
+}

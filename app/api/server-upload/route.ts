@@ -1,0 +1,81 @@
+import { createImage, getUser } from "@/lib/db/queries";
+import { generateEmbeddingFromBuffer } from "@/lib/embed";
+import { saveFileToS3 } from "@/lib/s3";
+import { NextRequest, NextResponse } from "next/server";
+
+export async function POST(request: NextRequest) {
+  try {
+    const user = await getUser();
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const formData = await request.formData();
+    const uploadedFiles = formData.getAll("files");
+    const projectId = formData.get("projectId");
+    const teamId = formData.get("teamId");
+
+    if (!uploadedFiles || uploadedFiles.length === 0) {
+      return NextResponse.json({ error: "No files received" }, { status: 400 });
+    }
+
+    if (!projectId || isNaN(Number(projectId))) {
+      return NextResponse.json(
+        { error: "Valid projectId is required" },
+        { status: 400 }
+      );
+    }
+
+    if (!teamId) {
+      return NextResponse.json(
+        { error: "Valid teamId is required" },
+        { status: 400 }
+      );
+    }
+
+    const imageRecords = [];
+
+    for (const file of uploadedFiles) {
+      if (!(file instanceof File)) {
+        continue;
+      }
+
+      // Convert File to Buffer
+      const buffer = Buffer.from(await file.arrayBuffer());
+
+      // Save file to S3
+      const { key } = await saveFileToS3(file.name, buffer, file.type);
+
+      const embedding = await generateEmbeddingFromBuffer(buffer);
+
+      // Save image information to database
+      const imageRecord = await createImage(Number(projectId), {
+        name: file.name,
+        key,
+        size: buffer.length,
+        mimeType: file.type,
+        embedding,
+      });
+
+      imageRecords.push(imageRecord);
+    }
+
+    return NextResponse.json({
+      message: "Files uploaded successfully",
+      images: imageRecords,
+    });
+  } catch (error) {
+    console.error("Upload error:", error);
+    return NextResponse.json(
+      { error: "Error uploading files" },
+      { status: 500 }
+    );
+  }
+}
+
+// Set config to disable the default body parser
+export const config = {
+  api: {
+    bodyParser: false,
+  },
+};
