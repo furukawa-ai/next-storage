@@ -15,6 +15,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
+import { deleteProjectImage } from "./actions";
 
 export function DeleteImageButton({
   imageId,
@@ -31,18 +32,7 @@ export function DeleteImageButton({
   const handleDelete = async () => {
     setIsDeleting(true);
     try {
-      const response = await fetch(
-        `/api/projects/${projectId}/images?imageId=${imageId}&teamId=${teamId}`,
-        {
-          method: "DELETE",
-        }
-      );
-
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || "Failed to delete image");
-      }
-
+      await deleteProjectImage(imageId, projectId, teamId);
       toast.success("Image deleted successfully");
       router.refresh();
     } catch (error) {
