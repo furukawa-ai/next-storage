@@ -36,6 +36,13 @@
       "when": 1740963307575,
       "tag": "0004_third_salo",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1740963307576,
+      "tag": "0005_add_extensions",
+      "breakpoints": true
     }
   ]
 }
