@@ -5,7 +5,7 @@ import { images } from "../db/schema";
 
 const voyageClient = new VoyageAIClient({ apiKey: process.env.VOYAGE_API_KEY });
 const MODEL_NAME = "voyage-multimodal-3";
-const SIMILARITY_THRESHOLD = 0.5;
+const SIMILARITY_THRESHOLD = 0.001;
 const RESULTS_LIMIT = 6;
 
 /**

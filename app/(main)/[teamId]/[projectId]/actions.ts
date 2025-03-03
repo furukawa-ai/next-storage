@@ -1,8 +1,16 @@
 "use server";
 
 import { getImageById, getUser } from "@/lib/db/queries";
+import { findSimilarImagesFromTextQuery } from "@/lib/embed";
 import { deleteImageWithFile } from "@/lib/s3";
 import { revalidatePath } from "next/cache";
+
+// Define the search result type
+type SearchResult = {
+  id: number;
+  key: string;
+  similarity: number;
+};
 
 /**
  * Delete an image from the project
@@ -39,6 +47,32 @@ export async function deleteProjectImage(
     console.error("Error deleting image:", error);
     throw new Error(
       error instanceof Error ? error.message : "Failed to delete image"
+    );
+  }
+}
+
+/**
+ * Search for similar images using a text query
+ */
+export async function searchImagesWithText(
+  query: string,
+  projectId: string
+): Promise<SearchResult[]> {
+  try {
+    if (!query.trim()) {
+      return [];
+    }
+
+    const results = await findSimilarImagesFromTextQuery(
+      query,
+      parseInt(projectId)
+    );
+
+    return results;
+  } catch (error) {
+    console.error("Error searching images:", error);
+    throw new Error(
+      error instanceof Error ? error.message : "Failed to search images"
     );
   }
 }
