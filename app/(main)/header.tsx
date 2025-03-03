@@ -54,6 +54,21 @@ export function Header({
     router.push("/");
   }
 
+  const userMenus = [
+    {
+      id: "account",
+      label: "Account",
+      icon: User2,
+      href: "/settings/account",
+    },
+    {
+      id: "billing",
+      label: "Billing",
+      icon: CreditCard,
+      href: "/settings/billing",
+    },
+  ];
+
   return (
     <header className="border-b border-gray-200">
       <div className="h-[3rem] px-4 flex justify-between items-center">
@@ -154,14 +169,14 @@ export function Header({
                 </Avatar>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="flex flex-col gap-1">
-                <DropdownMenuItem className="w-full flex-1 cursor-pointer">
-                  <User2 className="mr-2 h-4 w-4" />
-                  <span>Account</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem className="w-full flex-1 cursor-pointer">
-                  <CreditCard className="mr-2 h-4 w-4" />
-                  <span>Billing</span>
-                </DropdownMenuItem>
+                {userMenus.map((menu) => (
+                  <Link href={menu.href} key={menu.id}>
+                    <DropdownMenuItem className="w-full flex-1 cursor-pointer gap-1">
+                      <menu.icon className="h-4 w-4" />
+                      <span>{menu.label}</span>
+                    </DropdownMenuItem>
+                  </Link>
+                ))}
                 <form action={handleSignOut} className="w-full">
                   <Button
                     variant="ghost"

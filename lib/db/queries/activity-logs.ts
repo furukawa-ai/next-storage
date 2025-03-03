@@ -1,7 +1,25 @@
 import { desc, eq } from "drizzle-orm";
 import { db } from "../drizzle";
-import { activityLogs, users } from "../schema";
+import { activityLogs, ActivityType, NewActivityLog, users } from "../schema";
 import { getUser } from "./users";
+
+export async function logActivity(
+  teamId: number | null | undefined,
+  userId: number,
+  type: ActivityType,
+  ipAddress?: string
+) {
+  if (teamId === null || teamId === undefined) {
+    return;
+  }
+  const newActivity: NewActivityLog = {
+    teamId,
+    userId,
+    action: type,
+    ipAddress: ipAddress || "",
+  };
+  await db.insert(activityLogs).values(newActivity);
+}
 
 export async function getActivityLogs() {
   const user = await getUser();

@@ -6,17 +6,16 @@ import {
 } from "@/lib/auth/middleware";
 import { comparePasswords, hashPassword, setSession } from "@/lib/auth/session";
 import { db } from "@/lib/db/drizzle";
+import { logActivity } from "@/lib/db/queries/activity-logs";
 import { getAllTeams, getTeamById } from "@/lib/db/queries/teams";
 import { getUser } from "@/lib/db/queries/users";
 import {
-  activityLogs,
   ActivityType,
   invitations,
   teamMembers,
   teams,
   User,
   users,
-  type NewActivityLog,
   type NewTeam,
   type NewTeamMember,
   type NewUser,
@@ -26,24 +25,6 @@ import { and, eq, sql } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-
-async function logActivity(
-  teamId: number | null | undefined,
-  userId: number,
-  type: ActivityType,
-  ipAddress?: string
-) {
-  if (teamId === null || teamId === undefined) {
-    return;
-  }
-  const newActivity: NewActivityLog = {
-    teamId,
-    userId,
-    action: type,
-    ipAddress: ipAddress || "",
-  };
-  await db.insert(activityLogs).values(newActivity);
-}
 
 const signInSchema = z.object({
   email: z.string().email().min(3).max(255),
@@ -326,30 +307,6 @@ export const deleteAccount = validatedActionWithUser(
 
     (await cookies()).delete("session");
     redirect("/sign-in");
-  }
-);
-
-const updateAccountSchema = z.object({
-  name: z.string().min(1, "Name is required").max(100),
-  email: z.string().email("Invalid email address"),
-});
-
-export const updateAccount = validatedActionWithUser(
-  updateAccountSchema,
-  async (data, _, user) => {
-    const { name, email } = data;
-    const teams = await getAllTeams(user.id);
-
-    await Promise.all([
-      db.update(users).set({ name, email }).where(eq(users.id, user.id)),
-      Promise.all(
-        teams.map((team) =>
-          logActivity(team.id, user.id, ActivityType.UPDATE_ACCOUNT)
-        )
-      ),
-    ]);
-
-    return { success: "Account updated successfully." };
   }
 );
 

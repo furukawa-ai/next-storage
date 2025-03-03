@@ -8,6 +8,8 @@ import {
   FolderOpen,
   SidebarClose,
   Image,
+  User2,
+  CreditCard,
 } from "lucide-react";
 import {
   Sidebar,
@@ -38,9 +40,13 @@ export default function AppSidebar({ teams }: { teams: Team[] }) {
   const user = use(userPromise);
   const { toggleSidebar } = useSidebar();
 
+  const userMenuItems = [
+    { url: "/settings/account", icon: User2, title: "Account" },
+    { url: "/settings/billing", icon: CreditCard, title: "Billing" },
+  ];
+
   const teamMenuItems = [
     { url: `/teams/${teamId}/projects`, icon: FolderOpen, title: "Projects" },
-    { url: `/teams/${teamId}/general`, icon: Settings, title: "General" },
     { url: `/teams/${teamId}/activity`, icon: Activity, title: "Activity" },
     { url: `/teams/${teamId}/security`, icon: Shield, title: "Security" },
   ];
@@ -73,8 +79,24 @@ export default function AppSidebar({ teams }: { teams: Team[] }) {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
+          <SidebarGroupLabel>User Settings</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {userMenuItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton asChild isActive={pathname === item.url}>
+                    <Link href={item.url}>
+                      <item.icon />
+                      <span>{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+        <SidebarGroup>
           <SidebarGroupLabel>Team Menu</SidebarGroupLabel>
-
           <SidebarGroupContent>
             <SidebarMenu>
               {teamMenuItems.map((item) => (

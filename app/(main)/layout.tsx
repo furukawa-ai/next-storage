@@ -3,6 +3,9 @@ import { getUser } from "@/lib/db/queries/users";
 import { redirect } from "next/navigation";
 import { getAllTeams } from "@/lib/db/queries/teams";
 import { getAllProjects } from "@/lib/db/queries/projects";
+import AppSidebar from "./app-sidebar";
+import { SidebarProvider } from "@/components/ui/sidebar";
+
 export default async function Layout({
   children,
 }: {
@@ -17,7 +20,10 @@ export default async function Layout({
   return (
     <section className="flex flex-col min-h-screen">
       <Header teams={teams} projects={projects} />
-      {children}
+      <SidebarProvider className="min-h-[calc(100vh-3rem)]">
+        <AppSidebar teams={teams} />
+        {children}
+      </SidebarProvider>
     </section>
   );
 }
