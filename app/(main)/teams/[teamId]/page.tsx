@@ -6,5 +6,5 @@ export default async function TeamPage({
   params: Promise<{ teamId: string }>;
 }) {
   const { teamId } = await params;
-  redirect(`/teams/${teamId}/settings`);
+  redirect(`/teams/${teamId}/projects`);
 }
