@@ -1,6 +1,7 @@
 "use server";
 
-import { getImageById, getUser } from "@/lib/db/queries";
+import { getImageById } from "@/lib/db/queries/images";
+import { getUser } from "@/lib/db/queries/users";
 import { findSimilarImagesFromTextQuery } from "@/lib/embed";
 import { deleteImageWithFile } from "@/lib/s3";
 import { revalidatePath } from "next/cache";

@@ -1,6 +1,5 @@
 import { getImagesForProject } from "@/lib/db/queries/images";
 import { getProjectById } from "@/lib/db/queries/projects";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -8,11 +7,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Download, Trash2, Upload } from "lucide-react";
+import { Download } from "lucide-react";
 import { ImageUploader } from "./image-uploader";
 import { ImageStorage } from "@/lib/db/schema";
 import { DeleteImageButton } from "./delete-image-button";
-import { Loader2 } from "lucide-react";
 import { ImagePreview } from "@/components/image-preview";
 import { SearchForm } from "./search-form";
 import { searchImagesWithText } from "./actions";

@@ -1,3 +1,4 @@
+import { createImage, deleteImage } from "@/lib/db/queries/images";
 import {
   DeleteObjectCommand,
   GetObjectCommand,
@@ -5,7 +6,6 @@ import {
   S3Client,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import { createImage, deleteImage } from "../db/queries";
 
 // Initialize S3 client with Supabase S3-compatible storage
 const s3Client = new S3Client({
