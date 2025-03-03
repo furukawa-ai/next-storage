@@ -1,11 +1,13 @@
 import { relations } from "drizzle-orm";
 import {
+  index,
   integer,
   pgTable,
   serial,
   text,
   timestamp,
   varchar,
+  vector,
 } from "drizzle-orm/pg-core";
 
 export const users = pgTable("users", {
@@ -44,19 +46,29 @@ export const projects = pgTable("projects", {
   deletedAt: timestamp("deleted_at"),
 });
 
-export const images = pgTable("images", {
-  id: serial("id").primaryKey(),
-  projectId: integer("project_id")
-    .notNull()
-    .references(() => projects.id),
-  name: varchar("name", { length: 100 }).notNull(),
-  key: text("key").notNull(),
-  size: integer("size"),
-  mimeType: varchar("mime_type", { length: 100 }),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-  updatedAt: timestamp("updated_at").notNull().defaultNow(),
-  deletedAt: timestamp("deleted_at"),
-});
+export const images = pgTable(
+  "images",
+  {
+    id: serial("id").primaryKey(),
+    projectId: integer("project_id")
+      .notNull()
+      .references(() => projects.id),
+    name: varchar("name", { length: 100 }).notNull(),
+    key: text("key").notNull(),
+    size: integer("size"),
+    mimeType: varchar("mime_type", { length: 100 }),
+    embedding: vector("embedding", { dimensions: 1536 }),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+    deletedAt: timestamp("deleted_at"),
+  },
+  (table) => [
+    index("embeddingIndex").using(
+      "hnsw",
+      table.embedding.op("vector_cosine_ops")
+    ),
+  ]
+);
 
 export const teamMembers = pgTable("team_members", {
   id: serial("id").primaryKey(),

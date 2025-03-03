@@ -43,6 +43,20 @@
       "when": 1740963307576,
       "tag": "0005_add_extensions",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1740963307577,
+      "tag": "0006_add_embedding_to_images",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1740963307578,
+      "tag": "0007_add_embedding_index",
+      "breakpoints": true
     }
   ]
 }
