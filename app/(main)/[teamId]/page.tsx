@@ -59,10 +59,7 @@ export default async function TeamPage({
                 </div>
               </CardContent>
               <CardFooter className="bg-gray-50 px-6 py-3">
-                <Link
-                  href={`/${teamId}/projects/${project.id}`}
-                  className="w-full"
-                >
+                <Link href={`/${teamId}/${project.id}`} className="w-full">
                   <Button variant="outline" className="w-full">
                     <FolderOpen className="mr-2 h-4 w-4" />
                     View Project
