@@ -6,13 +6,13 @@ import { getPresignedUrlByFileNameAction } from "@/app/actions";
 import { Loader } from "@/components/loader";
 
 interface ImagePreviewProps {
-  fileName: string;
+  imageKey: string;
   className?: string;
   llmReason?: string;
 }
 
 export function ImagePreview({
-  fileName,
+  imageKey,
   className = "",
   llmReason,
 }: ImagePreviewProps) {
@@ -24,7 +24,7 @@ export function ImagePreview({
     const loadUrl = async () => {
       try {
         if (mounted) {
-          setUrl(await getPresignedUrlByFileNameAction(fileName));
+          setUrl(await getPresignedUrlByFileNameAction(imageKey));
           setLoading(false);
         }
       } catch (error) {
@@ -39,7 +39,7 @@ export function ImagePreview({
     return () => {
       mounted = false;
     };
-  }, [fileName]);
+  }, [imageKey]);
 
   if (loading) {
     return (
@@ -63,12 +63,7 @@ export function ImagePreview({
 
   return (
     <div className={`relative h-40 ${className}`}>
-      <Image
-        src={url}
-        alt={fileName}
-        fill
-        className="object-contain rounded-md"
-      />
+      <Image src={url} alt="Image" fill className="object-contain rounded-md" />
     </div>
   );
 }

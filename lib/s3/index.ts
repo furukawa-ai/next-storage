@@ -126,14 +126,10 @@ export async function uploadAndStoreImage(
     // Generate upload URL
     const { signedUrl, key } = await generateUploadUrl(fileName, contentType);
 
-    // Construct the permanent URL for the file
-    const baseUrl = process.env.S3_URL || "";
-    const permanentUrl = `${baseUrl}/object/${BUCKET_NAME}/${key}`;
-
     // Store image metadata in the database
     const image = await createImage(projectId, {
       name: fileName,
-      url: permanentUrl,
+      key,
       size: fileSize,
       mimeType: contentType,
     });
@@ -151,11 +147,8 @@ export async function uploadAndStoreImage(
 /**
  * Delete an image from S3 and update the database
  */
-export async function deleteImageWithFile(imageId: number, url: string) {
+export async function deleteImageWithFile(imageId: number, key: string) {
   try {
-    // Extract the key from the URL
-    const key = extractKeyFromUrl(url);
-
     // Delete the file from S3
     await deleteFileFromS3(key);
 
@@ -172,11 +165,8 @@ export async function deleteImageWithFile(imageId: number, url: string) {
 /**
  * Get a temporary download URL for an image
  */
-export async function getImageDownloadUrl(url: string, expiresIn = 3600) {
+export async function getImageDownloadUrl(key: string, expiresIn = 3600) {
   try {
-    // Extract the key from the URL
-    const key = extractKeyFromUrl(url);
-
     // Generate a download URL
     return await generateDownloadUrl(key, expiresIn);
   } catch (error) {

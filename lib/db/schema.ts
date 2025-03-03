@@ -50,7 +50,7 @@ export const images = pgTable("images", {
     .notNull()
     .references(() => projects.id),
   name: varchar("name", { length: 100 }).notNull(),
-  url: text("url").notNull(),
+  key: text("key").notNull(),
   size: integer("size"),
   mimeType: varchar("mime_type", { length: 100 }),
   createdAt: timestamp("created_at").notNull().defaultNow(),

@@ -146,7 +146,7 @@ export async function DELETE(
     }
 
     // Delete image from S3 and update database
-    await deleteImageWithFile(Number(imageId), image.url);
+    await deleteImageWithFile(Number(imageId), image.key);
 
     return NextResponse.json({ success: true });
   } catch (error) {

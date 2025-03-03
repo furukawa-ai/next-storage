@@ -96,7 +96,7 @@ function ImageCard({
   return (
     <Card className="overflow-hidden flex flex-col">
       <div className="relative aspect-square w-full overflow-hidden">
-        <ImagePreview fileName={image.name} className="aspect-square w-full" />
+        <ImagePreview imageKey={image.key} className="aspect-square w-full" />
       </div>
       <CardHeader className="pb-2">
         <CardTitle className="text-sm truncate" title={image.name}>
@@ -115,7 +115,7 @@ function ImageCard({
       </CardContent>
       <CardFooter className="flex justify-between mt-auto">
         <a
-          href={image.url}
+          href={`/api/download?key=${image.key}`}
           download={image.name}
           target="_blank"
           rel="noopener noreferrer"

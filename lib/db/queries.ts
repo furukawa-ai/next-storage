@@ -238,7 +238,7 @@ export async function createImage(
   projectId: number,
   imageData: {
     name: string;
-    url: string;
+    key: string;
     size?: number;
     mimeType?: string;
   }
@@ -257,7 +257,7 @@ export async function updateImage(
   imageId: number,
   imageData: {
     name?: string;
-    url?: string;
+    key?: string;
     size?: number;
     mimeType?: string;
   }
