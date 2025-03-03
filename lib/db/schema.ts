@@ -57,7 +57,7 @@ export const images = pgTable(
     key: text("key").notNull(),
     size: integer("size"),
     mimeType: varchar("mime_type", { length: 100 }),
-    embedding: vector("embedding", { dimensions: 1536 }),
+    embedding: vector("embedding", { dimensions: 1024 }),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
     deletedAt: timestamp("deleted_at"),
