@@ -6,8 +6,9 @@ import { getUser } from "@/lib/db/queries";
 import { Toaster } from "sonner";
 
 export const metadata: Metadata = {
-  title: "Next.js SaaS Starter",
-  description: "Get started quickly with Next.js, Postgres, and Stripe.",
+  title: "NextStorage",
+  description:
+    "NextStorage is a simple, secure, and scalable storage solution.",
 };
 
 export const viewport: Viewport = {
