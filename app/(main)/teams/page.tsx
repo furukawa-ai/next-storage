@@ -66,7 +66,7 @@ export default async function TeamsPage() {
               </div>
             </CardContent>
             <CardFooter className="bg-gray-50 px-6 py-3">
-              <Link href={`/${team.id}`} className="w-full">
+              <Link href={`/teams/${team.id}`} className="w-full">
                 <Button variant="outline" className="w-full">
                   <Users className="mr-2 h-4 w-4" />
                   View Team

@@ -30,7 +30,9 @@ export function SearchForm({ teamId, projectId }: SearchFormProps) {
         params.delete("query");
       }
 
-      router.push(`/${teamId}/${projectId}?${params.toString()}`);
+      router.push(
+        `/teams/${teamId}/projects/${projectId}?${params.toString()}`
+      );
     });
   };
 

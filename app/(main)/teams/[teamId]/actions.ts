@@ -45,7 +45,7 @@ export async function createProjectAction(
     await createProject(teamId, validatedFields.data);
 
     // Revalidate the page to show the new project
-    revalidatePath(`/${teamId}`);
+    revalidatePath(`/teams/${teamId}`);
 
     return {
       success: "Project created successfully",

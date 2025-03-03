@@ -17,14 +17,22 @@ export default function DashboardLayout({
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const navItems = [
-    { href: `/${teamId}`, icon: Users, label: "Team" },
-    { href: `/${teamId}/dashboard/general`, icon: Settings, label: "General" },
+    { href: `/teams/${teamId}`, icon: Users, label: "Team" },
     {
-      href: `/${teamId}/dashboard/activity`,
+      href: `/teams/${teamId}/dashboard/general`,
+      icon: Settings,
+      label: "General",
+    },
+    {
+      href: `/teams/${teamId}/dashboard/activity`,
       icon: Activity,
       label: "Activity",
     },
-    { href: `/${teamId}/dashboard/security`, icon: Shield, label: "Security" },
+    {
+      href: `/teams/${teamId}/dashboard/security`,
+      icon: Shield,
+      label: "Security",
+    },
   ];
 
   return (

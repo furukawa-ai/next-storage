@@ -40,7 +40,7 @@ export async function deleteProjectImage(
     await deleteImageWithFile(parseInt(imageId), image.key);
 
     // Revalidate the project page to show updated images
-    revalidatePath(`/${teamId}/${projectId}`);
+    revalidatePath(`/teams/${teamId}/projects/${projectId}`);
 
     return { success: true };
   } catch (error) {
