@@ -1,16 +1,26 @@
-import Sidebar from "./sidebar";
+import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import AppSidebar from "./sidebar";
+import { getUser } from "@/lib/db/queries/users";
+import { getAllTeams } from "@/lib/db/queries/teams";
+import { redirect } from "next/navigation";
 
-export default function DashboardLayout({
+export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const user = await getUser();
+  if (!user) redirect("/sign-in");
+
+  const teams = await getAllTeams(user.id);
+
   return (
-    <div className="flex flex-col min-h-[calc(100dvh-68px)] max-w-7xl mx-auto w-full">
-      <div className="flex flex-1 overflow-hidden h-full">
-        <Sidebar />
-        <main className="flex-1 overflow-y-auto p-0 lg:p-4">{children}</main>
-      </div>
-    </div>
+    <SidebarProvider>
+      <AppSidebar teams={teams} />
+      <main className="flex-1">
+        <SidebarTrigger />
+        {children}
+      </main>
+    </SidebarProvider>
   );
 }
