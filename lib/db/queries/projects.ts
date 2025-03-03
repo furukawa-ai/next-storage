@@ -1,6 +1,24 @@
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { db } from "../drizzle";
-import { projects } from "../schema";
+import { projects, users } from "../schema";
+
+export async function getAllProjects(userId: number) {
+  const result = await db.query.users.findFirst({
+    where: eq(users.id, userId),
+    with: {
+      teamMembers: {
+        with: {
+          team: {
+            with: {
+              projects: true,
+            },
+          },
+        },
+      },
+    },
+  });
+  return result!.teamMembers.flatMap((member) => member.team.projects);
+}
 
 // Project-related queries
 export async function getProjectsForTeam(teamId: number) {

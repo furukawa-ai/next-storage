@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { use, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ChevronDown, CircleIcon, Home, LogOut } from "lucide-react";
 import {
@@ -15,7 +15,7 @@ import { useUser } from "@/lib/auth";
 import { signOut } from "@/app/(login)/actions";
 import { useRouter, usePathname } from "next/navigation";
 import { useParams } from "next/navigation";
-import { Team } from "@/lib/db/schema";
+import { Team, Project } from "@/lib/db/schema";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -23,11 +23,13 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 
-interface HeaderProps {
+export function Header({
+  teams,
+  projects,
+}: {
   teams: Team[];
-}
-
-export function Header({ teams }: HeaderProps) {
+  projects: Project[];
+}) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { userPromise } = useUser();
   const user = use(userPromise);
@@ -100,7 +102,28 @@ export function Header({ teams }: HeaderProps) {
               {isDeeperThanProject && <BreadcrumbSeparator />}
               {isDeeperThanProject && (
                 <BreadcrumbItem>
-                  <span>{params.projectId}</span>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger className="flex items-center gap-1">
+                      <span className="truncate w-24">
+                        {projects.find(
+                          (p) => p.id === parseInt(params.projectId as string)
+                        )?.name || "Select Project"}
+                      </span>
+                      <ChevronDown className="ml-auto" />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="w-[--radix-popper-anchor-width]">
+                      {projects.map((project) => (
+                        <Link
+                          href={`/teams/${project.teamId}/projects/${project.id}`}
+                          key={project.id}
+                        >
+                          <DropdownMenuItem>
+                            <span>{project.name}</span>
+                          </DropdownMenuItem>
+                        </Link>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </BreadcrumbItem>
               )}
             </BreadcrumbList>
