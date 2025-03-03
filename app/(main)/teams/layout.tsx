@@ -1,8 +1,7 @@
 import { Header } from "./header";
 import { getUser } from "@/lib/db/queries/users";
-import { getAllTeamsForUser } from "@/lib/db/queries/teams";
 import { redirect } from "next/navigation";
-
+import { getAllTeams } from "@/lib/db/queries/teams";
 export default async function Layout({
   children,
 }: {
@@ -11,7 +10,7 @@ export default async function Layout({
   const user = await getUser();
   if (!user) redirect("/sign-in");
 
-  const teams = await getAllTeamsForUser(user.id);
+  const teams = await getAllTeams(user.id);
   return (
     <section className="flex flex-col min-h-screen">
       <Header teams={teams} />
