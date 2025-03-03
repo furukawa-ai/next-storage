@@ -9,6 +9,7 @@ import {
   Image,
   User2,
   CreditCard,
+  Settings,
 } from "lucide-react";
 import {
   Sidebar,
@@ -38,7 +39,7 @@ export default function AppSidebar({ teams }: { teams: Team[] }) {
   const { userPromise } = useUser();
   const user = use(userPromise);
   const { toggleSidebar } = useSidebar();
-  const isTeamsPage = pathname.startsWith("/teams");
+  const isTeamsPage = pathname.startsWith("/teams/");
   const isSettingsPage = pathname.startsWith("/settings");
 
   const userMenuItems = [
@@ -47,6 +48,7 @@ export default function AppSidebar({ teams }: { teams: Team[] }) {
   ];
 
   const teamMenuItems = [
+    { url: `/teams/${teamId}/settings`, icon: Settings, title: "Settings" },
     { url: `/teams/${teamId}/projects`, icon: FolderOpen, title: "Projects" },
     { url: `/teams/${teamId}/activity`, icon: Activity, title: "Activity" },
     { url: `/teams/${teamId}/security`, icon: Shield, title: "Security" },

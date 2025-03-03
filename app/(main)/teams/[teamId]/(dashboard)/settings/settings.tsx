@@ -25,9 +25,8 @@ export function Settings({ teamData }: { teamData: TeamDataWithMembers }) {
   };
 
   return (
-    <section className="flex-1 p-4 lg:p-8">
-      <h1 className="text-lg lg:text-2xl font-medium mb-6">Team Settings</h1>
-      <Card className="mb-8">
+    <section className="flex-1 p-4 space-y-4">
+      <Card>
         <CardHeader>
           <CardTitle>Team Subscription</CardTitle>
         </CardHeader>
@@ -56,7 +55,7 @@ export function Settings({ teamData }: { teamData: TeamDataWithMembers }) {
           </div>
         </CardContent>
       </Card>
-      <Card className="mb-8">
+      <Card>
         <CardHeader>
           <CardTitle>Team Members</CardTitle>
         </CardHeader>

@@ -47,6 +47,7 @@ export function Header({
   const isDeeperThanTeam = pathname.startsWith("/teams/");
   const isDeeperThanProjects = pathname.includes("/projects");
   const isDeeperThanProject = pathname.includes("/projects/");
+  const thirdLevelPath = pathname.split("/")[3];
 
   async function handleSignOut() {
     await signOut();
@@ -113,14 +114,14 @@ export function Header({
                   </DropdownMenu>
                 </BreadcrumbItem>
               )}
-              {isDeeperThanProjects && <BreadcrumbSeparator />}
-              {isDeeperThanProjects && (
+              {thirdLevelPath && <BreadcrumbSeparator />}
+              {thirdLevelPath && (
                 <BreadcrumbItem>
                   <Link
-                    href={`/teams/${params.teamId}/projects`}
+                    href={`/teams/${params.teamId}/${thirdLevelPath}`}
                     className="flex items-center gap-2"
                   >
-                    <span>Projects</span>
+                    <span>{thirdLevelPath}</span>
                   </Link>
                 </BreadcrumbItem>
               )}
