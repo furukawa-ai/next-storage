@@ -146,8 +146,56 @@ async function setupLocalSupabase() {
   }
 }
 
+async function getSupabaseS3Credentials(): Promise<{
+  S3_ACCESS_KEY: string;
+  S3_SECRET_KEY: string;
+  S3_URL: string;
+}> {
+  console.log("Step 3: Setting up Supabase Storage as S3-compatible storage");
+
+  try {
+    console.log("Retrieving Supabase storage credentials...");
+
+    // Get Supabase status in JSON format
+    const { stdout: configOutput } = await execAsync(
+      "npx supabase status --output json"
+    );
+    const config = JSON.parse(configOutput);
+
+    // Extract S3 credentials directly from the config
+    const S3_ACCESS_KEY = config.S3_PROTOCOL_ACCESS_KEY_ID;
+    const S3_SECRET_KEY = config.S3_PROTOCOL_ACCESS_KEY_SECRET;
+    const S3_URL = config.STORAGE_S3_URL;
+
+    if (!S3_ACCESS_KEY || !S3_SECRET_KEY || !S3_URL) {
+      throw new Error(
+        "Could not extract S3 credentials from Supabase configuration"
+      );
+    }
+
+    console.log("Supabase S3-compatible storage configured successfully.");
+
+    return {
+      S3_ACCESS_KEY,
+      S3_SECRET_KEY,
+      S3_URL,
+    };
+  } catch (error) {
+    console.error("Failed to configure Supabase storage.");
+    console.error(error);
+
+    // Fallback to default values if CLI commands fail
+    console.log("Using default Supabase storage credentials as fallback.");
+    return {
+      S3_ACCESS_KEY: "sbp_a2f771a3-8c96-4760-8d0d-c6a24027d9c0",
+      S3_SECRET_KEY: "sbp_a2f771a3-8c96-4760-8d0d-c6a24027d9c0",
+      S3_URL: "http://localhost:54321/storage/v1",
+    };
+  }
+}
+
 async function getStripeSecretKey(): Promise<string> {
-  console.log("Step 3: Getting Stripe Secret Key");
+  console.log("Step 4: Getting Stripe Secret Key");
   console.log(
     "You can find your Stripe Secret Key at: https://dashboard.stripe.com/test/apikeys"
   );
@@ -155,7 +203,7 @@ async function getStripeSecretKey(): Promise<string> {
 }
 
 async function createStripeWebhook(): Promise<string> {
-  console.log("Step 4: Creating Stripe webhook...");
+  console.log("Step 5: Creating Stripe webhook...");
   try {
     const { stdout } = await execAsync("stripe listen --print-secret");
     const match = stdout.match(/whsec_[a-zA-Z0-9]+/);
@@ -178,12 +226,12 @@ async function createStripeWebhook(): Promise<string> {
 }
 
 function generateAuthSecret(): string {
-  console.log("Step 5: Generating AUTH_SECRET...");
+  console.log("Step 6: Generating AUTH_SECRET...");
   return crypto.randomBytes(32).toString("hex");
 }
 
 async function writeEnvFile(envVars: Record<string, string>) {
-  console.log("Step 6: Writing environment variables to .env");
+  console.log("Step 7: Writing environment variables to .env");
   const envContent = Object.entries(envVars)
     .map(([key, value]) => `${key}=${value}`)
     .join("\n");
@@ -196,6 +244,8 @@ async function main() {
   await checkStripeCLI();
 
   const POSTGRES_URL = await getPostgresURL();
+  const { S3_ACCESS_KEY, S3_SECRET_KEY, S3_URL } =
+    await getSupabaseS3Credentials();
   const STRIPE_SECRET_KEY = await getStripeSecretKey();
   const STRIPE_WEBHOOK_SECRET = await createStripeWebhook();
   const BASE_URL = "http://localhost:3000";
@@ -203,6 +253,9 @@ async function main() {
 
   await writeEnvFile({
     POSTGRES_URL,
+    S3_ACCESS_KEY,
+    S3_SECRET_KEY,
+    S3_URL,
     STRIPE_SECRET_KEY,
     STRIPE_WEBHOOK_SECRET,
     BASE_URL,
