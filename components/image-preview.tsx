@@ -62,8 +62,8 @@ export function ImagePreview({
   }
 
   return (
-    <div className={`relative h-40 ${className}`}>
-      <Image src={url} alt="Image" fill className="object-contain rounded-md" />
+    <div className={`relative h-30 ${className}`}>
+      <Image src={url} alt="Image" fill className="object-fill" />
     </div>
   );
 }

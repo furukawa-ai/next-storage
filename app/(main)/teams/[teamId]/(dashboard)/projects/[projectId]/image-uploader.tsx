@@ -7,6 +7,14 @@ import { Input } from "@/components/ui/input";
 import { Upload, Loader2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 export function ImageUploader({
   teamId,
@@ -17,6 +25,7 @@ export function ImageUploader({
 }) {
   const [isUploading, setIsUploading] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [isOpen, setIsOpen] = useState(false);
   const router = useRouter();
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
@@ -32,7 +41,7 @@ export function ImageUploader({
     accept: {
       "image/*": [],
     },
-    maxFiles: 10, // Allow up to 10 files at once
+    maxFiles: 10,
   });
 
   const handleUpload = async () => {
@@ -46,18 +55,13 @@ export function ImageUploader({
     );
 
     try {
-      // Create FormData and append files and metadata
       const formData = new FormData();
-
-      // Append all selected files
       selectedFiles.forEach((file) => {
         formData.append("files", file);
       });
-
       formData.append("projectId", projectId);
       formData.append("teamId", teamId);
 
-      // Upload directly to the server-upload endpoint
       const response = await fetch(`/api/server-upload`, {
         method: "POST",
         body: formData,
@@ -70,7 +74,6 @@ export function ImageUploader({
 
       await response.json();
 
-      // Success!
       toast.success(
         `${selectedFiles.length} image${
           selectedFiles.length > 1 ? "s" : ""
@@ -78,6 +81,7 @@ export function ImageUploader({
       );
       router.refresh();
       setSelectedFiles([]);
+      setIsOpen(false);
     } catch (error) {
       console.error("Error uploading images:", error);
       toast.error(
@@ -89,93 +93,113 @@ export function ImageUploader({
   };
 
   return (
-    <div className="space-y-4">
-      <div
-        {...getRootProps()}
-        className="flex w-full items-center justify-center"
-      >
-        <label className="relative flex w-full cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed p-6">
-          <div className="text-center">
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogTrigger asChild>
+        <Button className="flex items-center gap-2">
+          <Upload className="h-4 w-4" />
+          Upload Images
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>Upload Images</DialogTitle>
+          <DialogDescription>
+            Upload images to your project. You can upload up to 10 images at
+            once.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-4">
+          <div
+            {...getRootProps()}
+            className="flex w-full items-center justify-center"
+          >
+            <label className="relative flex w-full cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed p-6">
+              <div className="text-center">
+                {isUploading ? (
+                  <>
+                    <p className="font-semibold">Uploading Images</p>
+                    <Loader2 className="mx-auto h-6 w-6 animate-spin" />
+                    <p className="text-xs text-muted-foreground">
+                      Please wait while your images are being uploaded
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <div className="mx-auto max-w-min rounded-md border p-2">
+                      <Upload className="mx-auto h-6 w-6" />
+                    </div>
+                    <p className="mt-2 text-sm font-semibold">
+                      Drag and drop your images here
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Click to browse (PNG, JPG, etc.)
+                    </p>
+                  </>
+                )}
+              </div>
+            </label>
+            <Input
+              {...getInputProps()}
+              className="hidden"
+              disabled={isUploading}
+            />
+          </div>
+
+          {selectedFiles.length > 0 && !isUploading && (
+            <div className="mt-4 space-y-2">
+              <p className="text-sm font-medium">
+                Selected Images ({selectedFiles.length})
+              </p>
+              <div className="max-h-40 overflow-y-auto rounded-md border p-2">
+                {selectedFiles.map((file, index) => (
+                  <div
+                    key={index}
+                    className="flex items-center justify-between py-1"
+                  >
+                    <span className="text-sm truncate max-w-[80%]">
+                      {file.name}
+                    </span>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-6 w-6"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        removeFile(index);
+                      }}
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <Button
+            onClick={handleUpload}
+            disabled={isUploading || selectedFiles.length === 0}
+            className="flex items-center gap-2 w-full"
+          >
             {isUploading ? (
               <>
-                <p className="font-semibold">Uploading Images</p>
-                <Loader2 className="mx-auto h-6 w-6 animate-spin" />
-                <p className="text-xs text-muted-foreground">
-                  Please wait while your images are being uploaded
-                </p>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Uploading...
               </>
             ) : (
               <>
-                <div className="mx-auto max-w-min rounded-md border p-2">
-                  <Upload className="mx-auto h-6 w-6" />
-                </div>
-                <p className="mt-2 text-sm font-semibold">
-                  Drag and drop your images here
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  Click to browse (PNG, JPG, etc.)
-                </p>
+                <Upload className="h-4 w-4" />
+                Upload{" "}
+                {selectedFiles.length > 0
+                  ? `${selectedFiles.length} Image${
+                      selectedFiles.length > 1 ? "s" : ""
+                    }`
+                  : "Images"}
               </>
             )}
-          </div>
-        </label>
-
-        <Input {...getInputProps()} className="hidden" disabled={isUploading} />
-      </div>
-
-      {selectedFiles.length > 0 && !isUploading && (
-        <div className="mt-4 space-y-2">
-          <p className="text-sm font-medium">
-            Selected Images ({selectedFiles.length})
-          </p>
-          <div className="max-h-40 overflow-y-auto rounded-md border p-2">
-            {selectedFiles.map((file, index) => (
-              <div
-                key={index}
-                className="flex items-center justify-between py-1"
-              >
-                <span className="text-sm truncate max-w-[80%]">
-                  {file.name}
-                </span>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-6 w-6"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    removeFile(index);
-                  }}
-                >
-                  <X className="h-4 w-4" />
-                </Button>
-              </div>
-            ))}
-          </div>
+          </Button>
         </div>
-      )}
-
-      <Button
-        onClick={handleUpload}
-        disabled={isUploading || selectedFiles.length === 0}
-        className="flex items-center gap-2 w-full"
-      >
-        {isUploading ? (
-          <>
-            <Loader2 className="h-4 w-4 animate-spin" />
-            Uploading...
-          </>
-        ) : (
-          <>
-            <Upload className="h-4 w-4" />
-            Upload{" "}
-            {selectedFiles.length > 0
-              ? `${selectedFiles.length} Image${
-                  selectedFiles.length > 1 ? "s" : ""
-                }`
-              : "Images"}
-          </>
-        )}
-      </Button>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -140,11 +140,9 @@ function ImageCard({ image, teamId, projectId, similarity }: ImageCardProps) {
   const isSearchResult = !("name" in image);
 
   return (
-    <Card className="overflow-hidden flex flex-col">
-      <div className="relative aspect-square w-full overflow-hidden">
-        <ImagePreview imageKey={image.key} className="aspect-square w-full" />
-      </div>
-      <CardHeader className="pb-2">
+    <Card className="overflow-hidden flex flex-col rounded-sm">
+      <ImagePreview imageKey={image.key} className="w-full" />
+      <CardHeader className="py-0">
         <CardTitle
           className="text-sm truncate"
           title={isSearchResult ? "Search Result" : image.name}
@@ -152,18 +150,18 @@ function ImageCard({ image, teamId, projectId, similarity }: ImageCardProps) {
           {isSearchResult ? "Search Result" : image.name}
         </CardTitle>
       </CardHeader>
-      <CardContent className="pb-2 pt-0">
+      <CardContent className="py-0">
         {!isSearchResult && (
-          <>
-            <p className="text-xs text-gray-500">
+          <div className="flex gap-2">
+            <span className="text-xs text-gray-500">
               {image.size
                 ? `${(image.size / 1024 / 1024).toFixed(2)} MB`
                 : "Unknown size"}
-            </p>
-            <p className="text-xs text-gray-500">
+            </span>
+            <span className="text-xs text-gray-500">
               {new Date(image.createdAt).toLocaleDateString()}
-            </p>
-          </>
+            </span>
+          </div>
         )}
         {similarity !== undefined && (
           <p className="text-xs text-emerald-600 font-medium mt-1">
@@ -171,7 +169,7 @@ function ImageCard({ image, teamId, projectId, similarity }: ImageCardProps) {
           </p>
         )}
       </CardContent>
-      <CardFooter className="flex justify-between mt-auto">
+      <CardFooter className="flex justify-between mt-auto pb-1">
         <a
           href={`/api/download?key=${image.key}`}
           download={isSearchResult ? undefined : image.name}
