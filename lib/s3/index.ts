@@ -18,9 +18,6 @@ const s3Client = new S3Client({
   forcePathStyle: true, // Required for Supabase Storage
 });
 
-// Default bucket name
-const BUCKET_NAME = "images";
-
 /**
  * Generate a presigned URL for uploading a file to S3
  */
@@ -32,7 +29,7 @@ export async function generateUploadUrl(
   const key = `${Date.now()}-${fileName}`;
 
   const command = new PutObjectCommand({
-    Bucket: BUCKET_NAME,
+    Bucket: process.env.S3_BUCKET_NAME,
     Key: key,
     ContentType: contentType,
   });
@@ -54,7 +51,7 @@ export async function generateUploadUrl(
  */
 export async function generateDownloadUrl(key: string, expiresIn = 3600) {
   const command = new GetObjectCommand({
-    Bucket: BUCKET_NAME,
+    Bucket: process.env.S3_BUCKET_NAME,
     Key: key,
   });
 
@@ -72,7 +69,7 @@ export async function generateDownloadUrl(key: string, expiresIn = 3600) {
  */
 export async function deleteFileFromS3(key: string) {
   const command = new DeleteObjectCommand({
-    Bucket: BUCKET_NAME,
+    Bucket: process.env.S3_BUCKET_NAME,
     Key: key,
   });
 
