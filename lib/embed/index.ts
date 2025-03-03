@@ -4,7 +4,31 @@ import { db } from "../db/drizzle";
 import { images } from "../db/schema";
 
 const voyageClient = new VoyageAIClient({ apiKey: process.env.VOYAGE_API_KEY });
+const MODEL_NAME = "voyage-multimodal-3";
+const SIMILARITY_THRESHOLD = 0.5;
+const RESULTS_LIMIT = 6;
 
+/**
+ * Generates an embedding vector from text input
+ */
+export async function generateEmbeddingFromText(
+  input: string
+): Promise<number[]> {
+  const { data } = await voyageClient.multimodalEmbed({
+    inputs: [{ content: [{ type: "text", text: input }] }],
+    model: MODEL_NAME,
+  });
+
+  if (!data || !data[0].embedding) {
+    throw new Error("No data returned from VoyageAI");
+  }
+
+  return data[0].embedding;
+}
+
+/**
+ * Generates an embedding vector from an image buffer
+ */
 export async function generateEmbeddingFromBuffer(
   input: Buffer
 ): Promise<number[]> {
@@ -19,33 +43,57 @@ export async function generateEmbeddingFromBuffer(
         ],
       },
     ],
-    model: "voyage-multimodal-3",
+    model: MODEL_NAME,
   });
+
   if (!data || !data[0].embedding) {
     throw new Error("No data returned from VoyageAI");
   }
+
   return data[0].embedding;
 }
 
-export async function findSimilarImagesFromBuffer(
-  input: Buffer,
-  projectId: number
-) {
-  const embedding = await generateEmbeddingFromBuffer(input);
+/**
+ * Finds similar images based on embedding similarity
+ */
+async function findSimilarImages(embedding: number[], projectId: number) {
   const similarity = sql<number>`1 - (${cosineDistance(
     images.embedding,
     embedding
   )})`;
 
-  const similarImages = await db
+  return db
     .select({
       id: images.id,
       key: images.key,
       similarity,
     })
     .from(images)
-    .where(and(eq(images.projectId, projectId), gt(similarity, 0.5)))
+    .where(
+      and(eq(images.projectId, projectId), gt(similarity, SIMILARITY_THRESHOLD))
+    )
     .orderBy(desc(similarity))
-    .limit(6);
-  return similarImages;
+    .limit(RESULTS_LIMIT);
+}
+
+/**
+ * Finds similar images using an image buffer as input
+ */
+export async function findSimilarImagesFromImageBuffer(
+  input: Buffer,
+  projectId: number
+) {
+  const embedding = await generateEmbeddingFromBuffer(input);
+  return findSimilarImages(embedding, projectId);
+}
+
+/**
+ * Finds similar images using a text query as input
+ */
+export async function findSimilarImagesFromTextQuery(
+  query: string,
+  projectId: number
+) {
+  const embedding = await generateEmbeddingFromText(query);
+  return findSimilarImages(embedding, projectId);
 }
