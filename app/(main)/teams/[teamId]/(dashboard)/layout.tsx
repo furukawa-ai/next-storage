@@ -15,9 +15,9 @@ export default async function DashboardLayout({
   const teams = await getAllTeams(user.id);
 
   return (
-    <SidebarProvider>
+    <SidebarProvider className="min-h-[calc(100vh-3rem)]">
       <AppSidebar teams={teams} />
-      <main className="flex-1">{children}</main>
+      {children}
     </SidebarProvider>
   );
 }

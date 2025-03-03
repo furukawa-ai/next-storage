@@ -49,7 +49,7 @@ export default async function TeamsPage() {
                   {team.teamMembers?.slice(0, 5).map((member) => (
                     <div
                       key={member.user.id}
-                      className="inline-block h-8 w-8 rounded-full ring-2 ring-white bg-gray-200 flex items-center justify-center text-xs font-medium"
+                      className="h-8 w-8 rounded-full ring-2 ring-white bg-gray-200 flex items-center justify-center text-xs font-medium"
                       title={member.user.name || member.user.email}
                     >
                       {(member.user.name || member.user.email)
@@ -58,7 +58,7 @@ export default async function TeamsPage() {
                     </div>
                   ))}
                   {(team.teamMembers?.length || 0) > 5 && (
-                    <div className="inline-block h-8 w-8 rounded-full ring-2 ring-white bg-gray-200 flex items-center justify-center text-xs font-medium">
+                    <div className="h-8 w-8 rounded-full ring-2 ring-white bg-gray-200 flex items-center justify-center text-xs font-medium">
                       +{(team.teamMembers?.length || 0) - 5}
                     </div>
                   )}

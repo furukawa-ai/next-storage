@@ -3,7 +3,14 @@
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ChevronDown, CircleIcon, Home, LogOut } from "lucide-react";
+import {
+  ChevronDown,
+  CircleIcon,
+  CreditCard,
+  Home,
+  LogOut,
+  User2,
+} from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -94,7 +101,10 @@ export function Header({
               {isDeeperThanProjects && <BreadcrumbSeparator />}
               {isDeeperThanProjects && (
                 <BreadcrumbItem>
-                  <Link href="/projects" className="flex items-center gap-2">
+                  <Link
+                    href={`/teams/${params.teamId}/projects`}
+                    className="flex items-center gap-2"
+                  >
                     <span>Projects</span>
                   </Link>
                 </BreadcrumbItem>
@@ -144,22 +154,26 @@ export function Header({
                 </Avatar>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="flex flex-col gap-1">
-                <DropdownMenuItem className="cursor-pointer">
-                  <Link
-                    href={`/teams/${params.teamId}`}
-                    className="flex w-full items-center"
-                  >
-                    <Home className="mr-2 h-4 w-4" />
-                    <span>Dashboard</span>
-                  </Link>
+                <DropdownMenuItem className="w-full flex-1 cursor-pointer">
+                  <User2 className="mr-2 h-4 w-4" />
+                  <span>Account</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem className="w-full flex-1 cursor-pointer">
+                  <CreditCard className="mr-2 h-4 w-4" />
+                  <span>Billing</span>
                 </DropdownMenuItem>
                 <form action={handleSignOut} className="w-full">
-                  <button type="submit" className="flex w-full">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    type="submit"
+                    className="flex w-full"
+                  >
                     <DropdownMenuItem className="w-full flex-1 cursor-pointer">
                       <LogOut className="mr-2 h-4 w-4" />
                       <span>Sign out</span>
                     </DropdownMenuItem>
-                  </button>
+                  </Button>
                 </form>
               </DropdownMenuContent>
             </DropdownMenu>

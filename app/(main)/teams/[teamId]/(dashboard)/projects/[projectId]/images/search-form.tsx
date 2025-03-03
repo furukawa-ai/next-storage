@@ -31,7 +31,7 @@ export function SearchForm({ teamId, projectId }: SearchFormProps) {
       }
 
       router.push(
-        `/teams/${teamId}/projects/${projectId}?${params.toString()}`
+        `/teams/${teamId}/projects/${projectId}/images?${params.toString()}`
       );
     });
   };

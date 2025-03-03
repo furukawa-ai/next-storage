@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
 import { deleteProjectImage } from "./actions";
+import { Button } from "@/components/ui/button";
 
 export function DeleteImageButton({
   imageId,
@@ -48,12 +49,14 @@ export function DeleteImageButton({
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <button
-          className="text-gray-500 hover:text-red-500"
+        <Button
+          size="icon"
+          variant="ghost"
+          className=" hover:text-destructive"
           disabled={isDeleting}
         >
           <Trash2 className="h-4 w-4" />
-        </button>
+        </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
