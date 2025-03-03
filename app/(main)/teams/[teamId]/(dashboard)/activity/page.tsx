@@ -9,6 +9,11 @@ import {
   UserMinus,
   Mail,
   CheckCircle,
+  FolderPlus,
+  FolderEdit,
+  FolderX,
+  ImagePlus,
+  ImageOff,
   type LucideIcon,
 } from "lucide-react";
 import { ActivityType } from "@/lib/db/schema";
@@ -25,6 +30,11 @@ const iconMap: Record<ActivityType, LucideIcon> = {
   [ActivityType.REMOVE_TEAM_MEMBER]: UserMinus,
   [ActivityType.INVITE_TEAM_MEMBER]: Mail,
   [ActivityType.ACCEPT_INVITATION]: CheckCircle,
+  [ActivityType.CREATE_PROJECT]: FolderPlus,
+  [ActivityType.UPDATE_PROJECT]: FolderEdit,
+  [ActivityType.DELETE_PROJECT]: FolderX,
+  [ActivityType.UPLOAD_IMAGE]: ImagePlus,
+  [ActivityType.DELETE_IMAGE]: ImageOff,
 };
 
 function getRelativeTime(date: Date) {
