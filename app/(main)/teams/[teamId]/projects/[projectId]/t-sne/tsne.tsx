@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import * as d3 from "d3";
+import { ImagePreview } from "@/components/image-preview";
+import { createPortal } from "react-dom";
 
 // Utility functions from the commented code
 const zeros = (n: number): Float64Array => {
@@ -263,15 +265,39 @@ class tSNE {
   }
 }
 
+interface PointProps {
+  x: number;
+  y: number;
+  imageKey: string;
+}
+
+function Point({ x, y, imageKey }: PointProps) {
+  return (
+    <div
+      className="absolute w-10 h-10 -translate-x-1/2 -translate-y-1/2"
+      style={{ left: x, top: y }}
+    >
+      <ImagePreview
+        imageKey={imageKey}
+        className="w-full h-full rounded-full"
+      />
+    </div>
+  );
+}
+
 export function TSNE({
   data,
 }: {
   data: { key: string; embedding: number[] }[];
 }) {
   const svgRef = useRef<SVGSVGElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const [tsne, setTsne] = useState<tSNE | null>(null);
   const [iterations, setIterations] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
+  const [points, setPoints] = useState<{ x: number; y: number; key: string }[]>(
+    []
+  );
 
   useEffect(() => {
     if (!data || data.length === 0) return;
@@ -282,7 +308,9 @@ export function TSNE({
       epsilon: 10,
     });
 
-    tsneInstance.initDataRaw(data);
+    // Extract embeddings from the data structure
+    const embeddings = data.map((item) => item.embedding);
+    tsneInstance.initDataRaw(embeddings);
     setTsne(tsneInstance);
   }, [data]);
 
@@ -319,30 +347,33 @@ export function TSNE({
       .attr("transform", `translate(${margin.left},0)`)
       .call(yAxis);
 
-    const points = svg
-      .append("g")
-      .selectAll("circle")
-      .data(tsne.Y)
-      .join("circle")
-      .attr("r", 3)
-      .attr("fill", "#f97316")
-      .attr("opacity", 0.6);
-
     const animate = () => {
       if (!isRunning) return;
 
       const cost = tsne.step();
       setIterations((prev) => prev + 1);
 
-      points
-        .attr("cx", (d: number[]) => x(d[0]))
-        .attr("cy", (d: number[]) => y(d[1]));
+      // Update points positions
+      const newPoints = tsne.Y.map((d, i) => ({
+        x: x(d[0]),
+        y: y(d[1]),
+        key: data[i].key,
+      }));
+      setPoints(newPoints);
 
       requestAnimationFrame(animate);
     };
 
+    // Initialize points
+    const initialPoints = tsne.Y.map((d, i) => ({
+      x: x(d[0]),
+      y: y(d[1]),
+      key: data[i].key,
+    }));
+    setPoints(initialPoints);
+
     animate();
-  }, [tsne, isRunning]);
+  }, [tsne, isRunning, data]);
 
   return (
     <div className="w-full h-full p-4">
@@ -360,8 +391,16 @@ export function TSNE({
           </button>
         </div>
       </div>
-      <div className="w-full h-[600px] border rounded-lg overflow-hidden">
+      <div className="relative w-full h-[600px] border rounded-lg overflow-hidden">
         <svg ref={svgRef} className="w-full h-full" />
+        <div
+          ref={containerRef}
+          className="absolute inset-0 pointer-events-none"
+        >
+          {points.map((point, i) => (
+            <Point key={i} x={point.x} y={point.y} imageKey={point.key} />
+          ))}
+        </div>
       </div>
     </div>
   );

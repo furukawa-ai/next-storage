@@ -8,14 +8,9 @@ import { Loader } from "@/components/loader";
 interface ImagePreviewProps {
   imageKey: string;
   className?: string;
-  llmReason?: string;
 }
 
-export function ImagePreview({
-  imageKey,
-  className = "",
-  llmReason,
-}: ImagePreviewProps) {
+export function ImagePreview({ imageKey, className = "" }: ImagePreviewProps) {
   const [url, setUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
