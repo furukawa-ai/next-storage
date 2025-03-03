@@ -146,6 +146,96 @@ async function setupLocalSupabase() {
   }
 }
 
+async function setupSupabaseExtensions() {
+  console.log("Setting up Supabase extensions...");
+  try {
+    // Check if a migration for extensions already exists
+    const migrationsDir = path.join(process.cwd(), "supabase", "migrations");
+
+    // Check if migrations directory exists
+    const migrationsDirExists = await fs
+      .access(migrationsDir)
+      .then(() => true)
+      .catch(() => false);
+
+    if (!migrationsDirExists) {
+      console.log("Creating migrations directory...");
+      await fs.mkdir(migrationsDir, { recursive: true });
+    }
+
+    // Check if a similar migration file already exists
+    const migrationFiles = await fs.readdir(migrationsDir);
+    const extensionMigrationExists = migrationFiles.some((file) =>
+      file.includes("add_extensions")
+    );
+
+    if (!extensionMigrationExists) {
+      console.log("Creating extensions migration...");
+
+      // Use Supabase CLI to create a new migration
+      await execAsync("npx supabase migration new add_extensions");
+
+      // Find the newly created migration file
+      const updatedMigrationFiles = await fs.readdir(migrationsDir);
+      const extensionMigrationFile = updatedMigrationFiles.find((file) =>
+        file.includes("add_extensions")
+      );
+
+      if (extensionMigrationFile) {
+        const migrationFilePath = path.join(
+          migrationsDir,
+          extensionMigrationFile
+        );
+
+        // Content for the migration file
+        const migrationContent = `-- For vector operations
+CREATE EXTENSION IF NOT EXISTS vector
+WITH
+  SCHEMA extensions;
+
+-- For queueing and processing jobs
+-- (pgmq will create its own schema)
+CREATE EXTENSION IF NOT EXISTS pgmq;
+
+-- For async HTTP requests
+CREATE EXTENSION IF NOT EXISTS pg_net
+WITH
+  SCHEMA extensions;
+
+-- For scheduled processing and retries
+-- (pg_cron will create its own schema)
+CREATE EXTENSION IF NOT EXISTS pg_cron;
+
+-- For clearing embeddings during updates
+CREATE EXTENSION IF NOT EXISTS hstore
+WITH
+  SCHEMA extensions;
+`;
+
+        // Write the migration file
+        await fs.writeFile(migrationFilePath, migrationContent);
+        console.log(`Created migration file: ${extensionMigrationFile}`);
+      } else {
+        console.error("Failed to find the newly created migration file.");
+      }
+    } else {
+      console.log("Extensions migration already exists.");
+    }
+
+    // Apply migrations
+    console.log("Applying migrations...");
+    await execAsync("npx supabase migration up");
+    console.log("Migrations applied successfully.");
+
+    console.log("Supabase extensions setup completed.");
+  } catch (error) {
+    console.error("Failed to set up Supabase extensions.");
+    console.error(error);
+    // Continue with setup even if extensions fail
+    console.log("Continuing with setup despite extension errors...");
+  }
+}
+
 async function getSupabaseS3Credentials(): Promise<{
   S3_ACCESS_KEY: string;
   S3_SECRET_KEY: string;
@@ -200,21 +290,41 @@ async function createDefaultBucket(): Promise<string> {
 
   try {
     // Check if bucket already exists
-    const { stdout: bucketsOutput } = await execAsync(
-      "npx supabase storage list buckets"
-    );
+    try {
+      const { stdout: bucketsOutput } = await execAsync(
+        "npx supabase storage list buckets --output json"
+      );
 
-    const buckets = JSON.parse(bucketsOutput);
-    const bucketExists = buckets.some(
-      (bucket: any) => bucket.name === bucketName
-    );
+      // Try to parse the JSON output
+      let buckets = [];
+      try {
+        buckets = JSON.parse(bucketsOutput);
+      } catch (parseError) {
+        console.log(
+          "Could not parse bucket list output as JSON. Creating bucket anyway."
+        );
+      }
 
-    if (bucketExists) {
-      console.log(`Bucket '${bucketName}' already exists.`);
-    } else {
-      // Create the bucket
-      await execAsync(`npx supabase storage create bucket ${bucketName}`);
-      console.log(`Bucket '${bucketName}' created successfully.`);
+      const bucketExists =
+        Array.isArray(buckets) &&
+        buckets.some((bucket: any) => bucket.name === bucketName);
+
+      if (bucketExists) {
+        console.log(`Bucket '${bucketName}' already exists.`);
+      } else {
+        // Create the bucket
+        await execAsync(`npx supabase storage create bucket ${bucketName}`);
+        console.log(`Bucket '${bucketName}' created successfully.`);
+      }
+    } catch (listError) {
+      console.log("Could not list buckets. Creating bucket anyway.");
+      try {
+        await execAsync(`npx supabase storage create bucket ${bucketName}`);
+        console.log(`Bucket '${bucketName}' created successfully.`);
+      } catch (createError) {
+        console.log(`Error creating bucket: ${createError}`);
+        // Continue even if bucket creation fails
+      }
     }
 
     return bucketName;
@@ -280,6 +390,10 @@ async function main() {
   await checkStripeCLI();
 
   const POSTGRES_URL = await getPostgresURL();
+
+  // Add the extensions setup after the database is set up
+  await setupSupabaseExtensions();
+
   const { S3_ACCESS_KEY, S3_SECRET_KEY, S3_URL } =
     await getSupabaseS3Credentials();
   const S3_BUCKET_NAME = await createDefaultBucket();
