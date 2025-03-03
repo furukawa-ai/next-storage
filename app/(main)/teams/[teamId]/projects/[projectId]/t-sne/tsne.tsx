@@ -298,21 +298,24 @@ export function TSNE({
   const [points, setPoints] = useState<{ x: number; y: number; key: string }[]>(
     []
   );
+  const [perplexity, setPerplexity] = useState(30);
+  const [epsilon, setEpsilon] = useState(10);
 
   useEffect(() => {
     if (!data || data.length === 0) return;
 
     const tsneInstance = new tSNE({
-      perplexity: 30,
+      perplexity,
       dim: 2,
-      epsilon: 10,
+      epsilon,
     });
 
     // Extract embeddings from the data structure
     const embeddings = data.map((item) => item.embedding);
     tsneInstance.initDataRaw(embeddings);
     setTsne(tsneInstance);
-  }, [data]);
+    setIterations(0);
+  }, [data, perplexity, epsilon]);
 
   useEffect(() => {
     if (!tsne || !svgRef.current || !isRunning) return;
@@ -377,18 +380,52 @@ export function TSNE({
 
   return (
     <div className="w-full h-full p-4">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-2xl font-bold">t-SNE Visualization</h2>
-        <div className="flex items-center gap-4">
-          <span className="text-sm text-gray-500">
-            Iterations: {iterations}
-          </span>
-          <button
-            onClick={() => setIsRunning(!isRunning)}
-            className="px-4 py-2 bg-orange-500 text-white rounded-md hover:bg-orange-600 transition-colors"
-          >
-            {isRunning ? "Pause" : "Start"}
-          </button>
+      <div className="flex flex-col gap-4 mb-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-2xl font-bold">t-SNE Visualization</h2>
+          <div className="flex items-center gap-4">
+            <span className="text-sm text-gray-500">
+              Iterations: {iterations}
+            </span>
+            <button
+              onClick={() => setIsRunning(!isRunning)}
+              className="px-4 py-2 bg-orange-500 text-white rounded-md hover:bg-orange-600 transition-colors"
+            >
+              {isRunning ? "Pause" : "Start"}
+            </button>
+          </div>
+        </div>
+        <div className="flex items-center gap-6">
+          <div className="flex items-center gap-2">
+            <label htmlFor="perplexity" className="text-sm font-medium">
+              Perplexity:
+            </label>
+            <input
+              id="perplexity"
+              type="range"
+              min="5"
+              max="50"
+              value={perplexity}
+              onChange={(e) => setPerplexity(Number(e.target.value))}
+              className="w-32"
+            />
+            <span className="text-sm text-gray-500 w-8">{perplexity}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <label htmlFor="epsilon" className="text-sm font-medium">
+              Epsilon:
+            </label>
+            <input
+              id="epsilon"
+              type="range"
+              min="1"
+              max="20"
+              value={epsilon}
+              onChange={(e) => setEpsilon(Number(e.target.value))}
+              className="w-32"
+            />
+            <span className="text-sm text-gray-500 w-8">{epsilon}</span>
+          </div>
         </div>
       </div>
       <div className="relative w-full h-[600px] border rounded-lg overflow-hidden">
