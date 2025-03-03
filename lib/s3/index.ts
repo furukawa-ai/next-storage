@@ -120,10 +120,8 @@ export async function uploadAndStoreImage(
   fileSize: number
 ) {
   try {
-    // Generate upload URL
     const { signedUrl, key } = await generateUploadUrl(fileName, contentType);
 
-    // Store image metadata in the database
     const image = await createImage(projectId, {
       name: fileName,
       key,
@@ -131,10 +129,7 @@ export async function uploadAndStoreImage(
       mimeType: contentType,
     });
 
-    return {
-      image,
-      uploadUrl: signedUrl,
-    };
+    return { image, uploadUrl: signedUrl };
   } catch (error) {
     console.error("Error uploading and storing image:", error);
     throw new Error("Failed to upload and store image");
