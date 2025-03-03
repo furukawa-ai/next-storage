@@ -10,7 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { FolderOpen } from "lucide-react";
+import { FolderOpen, Settings } from "lucide-react";
 import { CreateProject } from "./create-project";
 import { notFound } from "next/navigation";
 
@@ -29,12 +29,19 @@ export default async function TeamPage({
   const projects = await getProjectsForTeam(parseInt(teamId));
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="flex justify-between items-center mb-6">
+    <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-4">
+      <div className="flex items-center gap-2">
         <h1 className="text-2xl font-bold text-gray-900">
           {team.name} Projects
         </h1>
+        <div className="mx-auto" />
         <CreateProject teamId={teamId} />
+        <Link href={`/teams/${teamId}/settings`}>
+          <Button variant="outline" className="w-full">
+            <Settings className="h-4 w-4" />
+            Settings
+          </Button>
+        </Link>
       </div>
 
       {projects.length === 0 ? (
@@ -65,7 +72,7 @@ export default async function TeamPage({
                   Created: {new Date(project.createdAt).toLocaleDateString()}
                 </div>
               </CardContent>
-              <CardFooter className="bg-gray-50 px-6 py-3">
+              <CardFooter className="bg-gray-50 px-6 py-3 flex gap-2">
                 <Link
                   href={`/teams/${teamId}/projects/${project.id}`}
                   className="w-full"
