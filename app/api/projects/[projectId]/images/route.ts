@@ -20,7 +20,7 @@ export async function POST(
     }
 
     const { projectId } = await params;
-    if (isNaN(Number(projectId))) {
+    if (isNaN(parseInt(projectId))) {
       return NextResponse.json(
         { error: "Invalid project ID" },
         { status: 400 }
@@ -28,7 +28,7 @@ export async function POST(
     }
 
     // Check if project exists
-    const project = await getProjectById(Number(projectId));
+    const project = await getProjectById(parseInt(projectId));
     if (!project) {
       return NextResponse.json({ error: "Project not found" }, { status: 404 });
     }
@@ -45,7 +45,7 @@ export async function POST(
 
     // Generate upload URL and store image metadata
     const result = await uploadAndStoreImage(
-      Number(projectId),
+      parseInt(projectId),
       fileName,
       contentType,
       fileSize
@@ -74,7 +74,7 @@ export async function GET(
     }
 
     const { projectId } = await params;
-    if (isNaN(Number(projectId))) {
+    if (isNaN(parseInt(projectId))) {
       return NextResponse.json(
         { error: "Invalid project ID" },
         { status: 400 }
@@ -82,13 +82,13 @@ export async function GET(
     }
 
     // Check if project exists
-    const project = await getProjectById(Number(projectId));
+    const project = await getProjectById(parseInt(projectId));
     if (!project) {
       return NextResponse.json({ error: "Project not found" }, { status: 404 });
     }
 
     // Get all images for the project
-    const images = await getImagesForProject(Number(projectId));
+    const images = await getImagesForProject(parseInt(projectId));
 
     return NextResponse.json({ images });
   } catch (error) {
@@ -113,7 +113,7 @@ export async function DELETE(
     }
 
     const { projectId } = await params;
-    if (isNaN(Number(projectId))) {
+    if (isNaN(parseInt(projectId))) {
       return NextResponse.json(
         { error: "Invalid project ID" },
         { status: 400 }
@@ -132,13 +132,13 @@ export async function DELETE(
     }
 
     // Get image details
-    const image = await getImageById(Number(imageId));
+    const image = await getImageById(parseInt(imageId));
     if (!image) {
       return NextResponse.json({ error: "Image not found" }, { status: 404 });
     }
 
     // Check if image belongs to the specified project
-    if (image.projectId !== Number(projectId)) {
+    if (image.projectId !== parseInt(projectId)) {
       return NextResponse.json(
         { error: "Image does not belong to this project" },
         { status: 403 }
@@ -146,7 +146,7 @@ export async function DELETE(
     }
 
     // Delete image from S3 and update database
-    await deleteImageWithFile(Number(imageId), image.key);
+    await deleteImageWithFile(parseInt(imageId), image.key);
 
     return NextResponse.json({ success: true });
   } catch (error) {
