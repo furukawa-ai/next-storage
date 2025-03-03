@@ -284,3 +284,18 @@ export async function deleteImage(imageId: number) {
     .returning()
     .then((res) => res[0]);
 }
+
+export async function getAllTeamsForUser(userId: number) {
+  const result = await db.query.users.findFirst({
+    where: eq(users.id, userId),
+    with: {
+      teamMembers: {
+        with: {
+          team: true,
+        },
+      },
+    },
+  });
+
+  return result?.teamMembers.map((member) => member.team) || [];
+}

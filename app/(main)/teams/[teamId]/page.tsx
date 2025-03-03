@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/card";
 import { FolderOpen } from "lucide-react";
 import { CreateProject } from "./create-project";
+import { notFound } from "next/navigation";
 
 export default async function TeamPage({
   params,
@@ -19,13 +20,18 @@ export default async function TeamPage({
 }) {
   const { teamId } = await params;
   const team = await getTeamById(Number(teamId));
+
+  if (!team) {
+    notFound();
+  }
+
   const projects = await getProjectsForTeam(Number(teamId));
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold text-gray-900">
-          {team?.name} Projects
+          {team.name} Projects
         </h1>
         <CreateProject teamId={teamId} />
       </div>
