@@ -194,8 +194,44 @@ async function getSupabaseS3Credentials(): Promise<{
   }
 }
 
+async function createDefaultBucket(): Promise<string> {
+  console.log("Step 4: Creating default storage bucket...");
+  const bucketName = "images";
+
+  try {
+    // Check if bucket already exists
+    const { stdout: bucketsOutput } = await execAsync(
+      "npx supabase storage list buckets"
+    );
+
+    const buckets = JSON.parse(bucketsOutput);
+    const bucketExists = buckets.some(
+      (bucket: any) => bucket.name === bucketName
+    );
+
+    if (bucketExists) {
+      console.log(`Bucket '${bucketName}' already exists.`);
+    } else {
+      // Create the bucket
+      await execAsync(`npx supabase storage create bucket ${bucketName}`);
+      console.log(`Bucket '${bucketName}' created successfully.`);
+    }
+
+    return bucketName;
+  } catch (error) {
+    console.error("Failed to create default bucket.");
+    console.error(error);
+
+    // Return the default bucket name anyway so it can be used in the .env file
+    console.log(
+      `Using default bucket name '${bucketName}' for environment variable.`
+    );
+    return bucketName;
+  }
+}
+
 async function getStripeSecretKey(): Promise<string> {
-  console.log("Step 4: Getting Stripe Secret Key");
+  console.log("Step 5: Getting Stripe Secret Key");
   console.log(
     "You can find your Stripe Secret Key at: https://dashboard.stripe.com/test/apikeys"
   );
@@ -203,7 +239,7 @@ async function getStripeSecretKey(): Promise<string> {
 }
 
 async function createStripeWebhook(): Promise<string> {
-  console.log("Step 5: Creating Stripe webhook...");
+  console.log("Step 6: Creating Stripe webhook...");
   try {
     const { stdout } = await execAsync("stripe listen --print-secret");
     const match = stdout.match(/whsec_[a-zA-Z0-9]+/);
@@ -226,12 +262,12 @@ async function createStripeWebhook(): Promise<string> {
 }
 
 function generateAuthSecret(): string {
-  console.log("Step 6: Generating AUTH_SECRET...");
+  console.log("Step 7: Generating AUTH_SECRET...");
   return crypto.randomBytes(32).toString("hex");
 }
 
 async function writeEnvFile(envVars: Record<string, string>) {
-  console.log("Step 7: Writing environment variables to .env");
+  console.log("Step 8: Writing environment variables to .env");
   const envContent = Object.entries(envVars)
     .map(([key, value]) => `${key}=${value}`)
     .join("\n");
@@ -246,6 +282,7 @@ async function main() {
   const POSTGRES_URL = await getPostgresURL();
   const { S3_ACCESS_KEY, S3_SECRET_KEY, S3_URL } =
     await getSupabaseS3Credentials();
+  const S3_BUCKET_NAME = await createDefaultBucket();
   const STRIPE_SECRET_KEY = await getStripeSecretKey();
   const STRIPE_WEBHOOK_SECRET = await createStripeWebhook();
   const BASE_URL = "http://localhost:3000";
@@ -256,6 +293,7 @@ async function main() {
     S3_ACCESS_KEY,
     S3_SECRET_KEY,
     S3_URL,
+    S3_BUCKET_NAME,
     STRIPE_SECRET_KEY,
     STRIPE_WEBHOOK_SECRET,
     BASE_URL,
