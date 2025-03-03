@@ -11,7 +11,7 @@ import {
   CreditCard,
   Settings,
   Users,
-  Mail,
+  ChartScatter,
 } from "lucide-react";
 import {
   Sidebar,
@@ -41,9 +41,10 @@ export default function AppSidebar({ teams }: { teams: Team[] }) {
   const { userPromise } = useUser();
   const user = use(userPromise);
   const { toggleSidebar } = useSidebar();
-  const isTeamPage = pathname.startsWith("/teams/");
-  const isTeamsPage = pathname.startsWith("/teams") && !isTeamPage;
+  const isTeamsPage = pathname === "/teams";
+  const isTeamPage = /\/teams\/\d+$/.test(pathname);
   const isSettingsPage = pathname.startsWith("/settings");
+  const isProjectPage = /\/teams\/\d+\/projects\/\d+/.test(pathname);
 
   const userMenuItems = [
     { url: "/teams", icon: Users, title: "Teams" },
@@ -64,6 +65,11 @@ export default function AppSidebar({ teams }: { teams: Team[] }) {
       url: `/teams/${teamId}/projects/${projectId}/images`,
       icon: Image,
       title: "Images",
+    },
+    {
+      url: `/teams/${teamId}/projects/${projectId}/t-sne`,
+      icon: ChartScatter,
+      title: "t-SNE",
     },
   ];
 
@@ -111,6 +117,25 @@ export default function AppSidebar({ teams }: { teams: Team[] }) {
             <SidebarGroupContent>
               <SidebarMenu>
                 {teamMenuItems.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton asChild isActive={pathname === item.url}>
+                      <Link href={item.url}>
+                        <item.icon />
+                        <span>{item.title}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
+        {isProjectPage && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Project Menu</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {projectMenuItems.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton asChild isActive={pathname === item.url}>
                       <Link href={item.url}>

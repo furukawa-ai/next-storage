@@ -1,0 +1,368 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import * as d3 from "d3";
+
+// Utility functions from the commented code
+const zeros = (n: number): Float64Array => {
+  if (typeof n === "undefined" || isNaN(n)) return new Float64Array(0);
+  if (typeof ArrayBuffer === "undefined") {
+    const arr = new Float64Array(n);
+    for (let i = 0; i < n; i++) arr[i] = 0;
+    return arr;
+  }
+  return new Float64Array(n);
+};
+
+const gaussRandom = () => {
+  let return_v = false;
+  let v_val = 0.0;
+  const _gaussRandom = () => {
+    if (return_v) {
+      return_v = false;
+      return v_val;
+    }
+    const u = 2 * Math.random() - 1;
+    const v = 2 * Math.random() - 1;
+    const r = u * u + v * v;
+    if (r === 0 || r > 1) return _gaussRandom();
+    const c = Math.sqrt((-2 * Math.log(r)) / r);
+    v_val = v * c;
+    return_v = true;
+    return u * c;
+  };
+  return _gaussRandom();
+};
+
+const randn = (mu: number, std: number) => mu + gaussRandom() * std;
+
+const randn2d = (n: number, d: number, s?: number) => {
+  const uses = typeof s !== "undefined";
+  const x: number[][] = [];
+  for (let i = 0; i < n; i++) {
+    const xhere: number[] = [];
+    for (let j = 0; j < d; j++) {
+      if (uses) {
+        xhere.push(s);
+      } else {
+        xhere.push(randn(0.0, 1e-4));
+      }
+    }
+    x.push(xhere);
+  }
+  return x;
+};
+
+const L2 = (x1: number[], x2: number[]) => {
+  const D = x1.length;
+  let d = 0;
+  for (let i = 0; i < D; i++) {
+    const x1i = x1[i];
+    const x2i = x2[i];
+    d += (x1i - x2i) * (x1i - x2i);
+  }
+  return d;
+};
+
+const xtod = (X: number[][]) => {
+  const N = X.length;
+  const dist = zeros(N * N);
+  for (let i = 0; i < N; i++) {
+    for (let j = i + 1; j < N; j++) {
+      const d = L2(X[i], X[j]);
+      dist[i * N + j] = d;
+      dist[j * N + i] = d;
+    }
+  }
+  return dist;
+};
+
+const d2p = (D: Float64Array, perplexity: number, tol: number) => {
+  const Nf = Math.sqrt(D.length);
+  const N = Math.floor(Nf);
+  if (N !== Nf) throw new Error("D should have square number of elements.");
+  const Htarget = Math.log(perplexity);
+  const P = zeros(N * N);
+  const prow = zeros(N);
+
+  for (let i = 0; i < N; i++) {
+    let betamin = -Infinity;
+    let betamax = Infinity;
+    let beta = 1;
+    let done = false;
+    let maxtries = 50;
+    let num = 0;
+
+    while (!done) {
+      let psum = 0.0;
+      for (let j = 0; j < N; j++) {
+        let pj = Math.exp(-D[i * N + j] * beta);
+        if (i === j) pj = 0;
+        prow[j] = pj;
+        psum += pj;
+      }
+
+      let Hhere = 0.0;
+      for (let j = 0; j < N; j++) {
+        let pj = psum === 0 ? 0 : prow[j] / psum;
+        prow[j] = pj;
+        if (pj > 1e-7) Hhere -= pj * Math.log(pj);
+      }
+
+      if (Hhere > Htarget) {
+        betamin = beta;
+        beta = betamax === Infinity ? beta * 2 : (beta + betamax) / 2;
+      } else {
+        betamax = beta;
+        beta = betamin === -Infinity ? beta / 2 : (beta + betamin) / 2;
+      }
+
+      num++;
+      if (Math.abs(Hhere - Htarget) < tol) done = true;
+      if (num >= maxtries) done = true;
+    }
+
+    for (let j = 0; j < N; j++) {
+      P[i * N + j] = prow[j];
+    }
+  }
+
+  const Pout = zeros(N * N);
+  const N2 = N * 2;
+  for (let i = 0; i < N; i++) {
+    for (let j = 0; j < N; j++) {
+      Pout[i * N + j] = Math.max((P[i * N + j] + P[j * N + i]) / N2, 1e-100);
+    }
+  }
+
+  return Pout;
+};
+
+const sign = (x: number) => (x > 0 ? 1 : x < 0 ? -1 : 0);
+
+class tSNE {
+  perplexity: number;
+  dim: number;
+  epsilon: number;
+  iter: number;
+  N: number = 0;
+  P: Float64Array = new Float64Array(0);
+  Y: number[][] = [];
+  gains: number[][] = [];
+  ystep: number[][] = [];
+
+  constructor(
+    opt: { perplexity?: number; dim?: number; epsilon?: number } = {}
+  ) {
+    this.perplexity = opt.perplexity || 30;
+    this.dim = opt.dim || 2;
+    this.epsilon = opt.epsilon || 10;
+    this.iter = 0;
+  }
+
+  initDataRaw(X: number[][]) {
+    const N = X.length;
+    const D = X[0].length;
+    if (N === 0) throw new Error("X is empty? You must have some data!");
+    if (D === 0) throw new Error("X[0] is empty? Where is the data?");
+    const dists = xtod(X);
+    this.P = d2p(dists, this.perplexity, 1e-4);
+    this.N = N;
+    this.initSolution();
+  }
+
+  initSolution() {
+    this.Y = randn2d(this.N, this.dim);
+    this.gains = randn2d(this.N, this.dim, 1.0);
+    this.ystep = randn2d(this.N, this.dim, 0.0);
+    this.iter = 0;
+  }
+
+  step() {
+    this.iter += 1;
+    const N = this.N;
+
+    const cg = this.costGrad(this.Y);
+    const cost = cg.cost;
+    const grad = cg.grad;
+
+    const ymean = zeros(this.dim);
+    for (let i = 0; i < N; i++) {
+      for (let d = 0; d < this.dim; d++) {
+        const gid = grad[i][d];
+        const sid = this.ystep[i][d];
+        const gainid = this.gains[i][d];
+
+        let newgain = sign(gid) === sign(sid) ? gainid * 0.8 : gainid + 0.2;
+        if (newgain < 0.01) newgain = 0.01;
+        this.gains[i][d] = newgain;
+
+        const momval = this.iter < 250 ? 0.5 : 0.8;
+        const newsid = momval * sid - this.epsilon * newgain * grad[i][d];
+        this.ystep[i][d] = newsid;
+
+        this.Y[i][d] += newsid;
+        ymean[d] += this.Y[i][d];
+      }
+    }
+
+    for (let i = 0; i < N; i++) {
+      for (let d = 0; d < this.dim; d++) {
+        this.Y[i][d] -= ymean[d] / N;
+      }
+    }
+
+    return cost;
+  }
+
+  costGrad(Y: number[][]) {
+    const N = this.N;
+    const dim = this.dim;
+    const P = this.P;
+
+    const pmul = this.iter < 100 ? 4 : 1;
+
+    const Qu = zeros(N * N);
+    let qsum = 0.0;
+    for (let i = 0; i < N; i++) {
+      for (let j = i + 1; j < N; j++) {
+        let dsum = 0.0;
+        for (let d = 0; d < dim; d++) {
+          const dhere = Y[i][d] - Y[j][d];
+          dsum += dhere * dhere;
+        }
+        const qu = 1.0 / (1.0 + dsum);
+        Qu[i * N + j] = qu;
+        Qu[j * N + i] = qu;
+        qsum += 2 * qu;
+      }
+    }
+
+    const NN = N * N;
+    const Q = zeros(NN);
+    for (let q = 0; q < NN; q++) {
+      Q[q] = Math.max(Qu[q] / qsum, 1e-100);
+    }
+
+    let cost = 0.0;
+    const grad: number[][] = [];
+    for (let i = 0; i < N; i++) {
+      const gsum = new Array(dim).fill(0);
+      for (let j = 0; j < N; j++) {
+        cost += -P[i * N + j] * Math.log(Q[i * N + j]);
+        const premult =
+          4 * (pmul * P[i * N + j] - Q[i * N + j]) * Qu[i * N + j];
+        for (let d = 0; d < dim; d++) {
+          gsum[d] += premult * (Y[i][d] - Y[j][d]);
+        }
+      }
+      grad.push(gsum);
+    }
+
+    return { cost, grad };
+  }
+}
+
+export function TSNE({
+  data,
+}: {
+  data: { key: string; embedding: number[] }[];
+}) {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [tsne, setTsne] = useState<tSNE | null>(null);
+  const [iterations, setIterations] = useState(0);
+  const [isRunning, setIsRunning] = useState(false);
+
+  useEffect(() => {
+    if (!data || data.length === 0) return;
+
+    const tsneInstance = new tSNE({
+      perplexity: 30,
+      dim: 2,
+      epsilon: 10,
+    });
+
+    tsneInstance.initDataRaw(data);
+    setTsne(tsneInstance);
+  }, [data]);
+
+  useEffect(() => {
+    if (!tsne || !svgRef.current || !isRunning) return;
+
+    const svg = d3.select(svgRef.current);
+    const width = svg.node()?.getBoundingClientRect().width || 800;
+    const height = 600;
+    const margin = { top: 20, right: 20, bottom: 30, left: 40 };
+
+    const x = d3
+      .scaleLinear()
+      .domain([-50, 50])
+      .range([margin.left, width - margin.right]);
+
+    const y = d3
+      .scaleLinear()
+      .domain([-50, 50])
+      .range([height - margin.bottom, margin.top]);
+
+    const xAxis = d3.axisBottom(x);
+    const yAxis = d3.axisLeft(y);
+
+    svg.selectAll("*").remove();
+
+    svg
+      .append("g")
+      .attr("transform", `translate(0,${height - margin.bottom})`)
+      .call(xAxis);
+
+    svg
+      .append("g")
+      .attr("transform", `translate(${margin.left},0)`)
+      .call(yAxis);
+
+    const points = svg
+      .append("g")
+      .selectAll("circle")
+      .data(tsne.Y)
+      .join("circle")
+      .attr("r", 3)
+      .attr("fill", "#f97316")
+      .attr("opacity", 0.6);
+
+    const animate = () => {
+      if (!isRunning) return;
+
+      const cost = tsne.step();
+      setIterations((prev) => prev + 1);
+
+      points
+        .attr("cx", (d: number[]) => x(d[0]))
+        .attr("cy", (d: number[]) => y(d[1]));
+
+      requestAnimationFrame(animate);
+    };
+
+    animate();
+  }, [tsne, isRunning]);
+
+  return (
+    <div className="w-full h-full p-4">
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-2xl font-bold">t-SNE Visualization</h2>
+        <div className="flex items-center gap-4">
+          <span className="text-sm text-gray-500">
+            Iterations: {iterations}
+          </span>
+          <button
+            onClick={() => setIsRunning(!isRunning)}
+            className="px-4 py-2 bg-orange-500 text-white rounded-md hover:bg-orange-600 transition-colors"
+          >
+            {isRunning ? "Pause" : "Start"}
+          </button>
+        </div>
+      </div>
+      <div className="w-full h-[600px] border rounded-lg overflow-hidden">
+        <svg ref={svgRef} className="w-full h-full" />
+      </div>
+    </div>
+  );
+}
