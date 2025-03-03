@@ -1,5 +1,6 @@
 import { Header } from "./header";
-import { getUser, getAllTeamsForUser } from "@/lib/db/queries";
+import { getUser } from "@/lib/db/queries/users";
+import { getAllTeamsForUser } from "@/lib/db/queries/teams";
 import { redirect } from "next/navigation";
 
 export default async function Layout({

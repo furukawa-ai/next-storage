@@ -1,6 +1,6 @@
 "use server";
 
-import { createProject } from "@/lib/db/queries";
+import { createProject } from "@/lib/db/queries/projects";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 

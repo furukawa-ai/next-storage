@@ -15,7 +15,7 @@ import { useUser } from "@/lib/auth";
 import { signOut } from "@/app/(login)/actions";
 import { useRouter, usePathname } from "next/navigation";
 import { useParams } from "next/navigation";
-import { getAllTeamsForUser } from "@/lib/db/queries";
+import { getAllTeamsForUser } from "@/lib/db/queries/teams";
 import {
   Select,
   SelectContent,

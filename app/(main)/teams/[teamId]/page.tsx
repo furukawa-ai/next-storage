@@ -1,4 +1,5 @@
-import { getProjectsForTeam, getTeamById } from "@/lib/db/queries";
+import { getProjectsForTeam } from "@/lib/db/queries/projects";
+import { getTeamById } from "@/lib/db/queries/teams";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {

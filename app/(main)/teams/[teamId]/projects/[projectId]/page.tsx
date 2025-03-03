@@ -1,4 +1,5 @@
-import { getImagesForProject, getProjectById } from "@/lib/db/queries";
+import { getImagesForProject } from "@/lib/db/queries/images";
+import { getProjectById } from "@/lib/db/queries/projects";
 import { Button } from "@/components/ui/button";
 import {
   Card,

@@ -1,8 +1,8 @@
 import {
   getTeamByStripeCustomerId,
-  getUser,
   updateTeamSubscription,
-} from "@/lib/db/queries";
+} from "@/lib/db/queries/teams";
+import { getUser } from "@/lib/db/queries/users";
 import { Team } from "@/lib/db/schema";
 import { redirect } from "next/navigation";
 import Stripe from "stripe";

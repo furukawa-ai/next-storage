@@ -6,7 +6,8 @@ import {
 } from "@/lib/auth/middleware";
 import { comparePasswords, hashPassword, setSession } from "@/lib/auth/session";
 import { db } from "@/lib/db/drizzle";
-import { getUser, getUserWithTeam } from "@/lib/db/queries";
+import { getAllTeams } from "@/lib/db/queries/teams";
+import { getUser } from "@/lib/db/queries/users";
 import {
   activityLogs,
   ActivityType,
@@ -223,9 +224,10 @@ export const signUp = validatedAction(signUpSchema, async (data, formData) => {
 
 export async function signOut() {
   const user = (await getUser()) as User;
-  const userWithTeam = await getUserWithTeam(user.id);
-  await logActivity(userWithTeam?.teamId, user.id, ActivityType.SIGN_OUT);
+  const team = await getAllTeams(user.id);
+  await logActivity(team?.id, user.id, ActivityType.SIGN_OUT);
   (await cookies()).delete("session");
+  redirect("/login");
 }
 
 const updatePasswordSchema = z
@@ -260,14 +262,14 @@ export const updatePassword = validatedActionWithUser(
     }
 
     const newPasswordHash = await hashPassword(newPassword);
-    const userWithTeam = await getUserWithTeam(user.id);
+    const team = await getAllTeams(user.id);
 
     await Promise.all([
       db
         .update(users)
         .set({ passwordHash: newPasswordHash })
         .where(eq(users.id, user.id)),
-      logActivity(userWithTeam?.teamId, user.id, ActivityType.UPDATE_PASSWORD),
+      logActivity(team?.id, user.id, ActivityType.UPDATE_PASSWORD),
     ]);
 
     return { success: "Password updated successfully." };
@@ -288,13 +290,9 @@ export const deleteAccount = validatedActionWithUser(
       return { error: "Incorrect password. Account deletion failed." };
     }
 
-    const userWithTeam = await getUserWithTeam(user.id);
+    const team = await getAllTeams(user.id);
 
-    await logActivity(
-      userWithTeam?.teamId,
-      user.id,
-      ActivityType.DELETE_ACCOUNT
-    );
+    await logActivity(team?.id, user.id, ActivityType.DELETE_ACCOUNT);
 
     // Soft delete
     await db
@@ -305,14 +303,11 @@ export const deleteAccount = validatedActionWithUser(
       })
       .where(eq(users.id, user.id));
 
-    if (userWithTeam?.teamId) {
+    if (team?.id) {
       await db
         .delete(teamMembers)
         .where(
-          and(
-            eq(teamMembers.userId, user.id),
-            eq(teamMembers.teamId, userWithTeam.teamId)
-          )
+          and(eq(teamMembers.userId, user.id), eq(teamMembers.teamId, team.id))
         );
     }
 
@@ -330,11 +325,11 @@ export const updateAccount = validatedActionWithUser(
   updateAccountSchema,
   async (data, _, user) => {
     const { name, email } = data;
-    const userWithTeam = await getUserWithTeam(user.id);
+    const team = await getAllTeams(user.id);
 
     await Promise.all([
       db.update(users).set({ name, email }).where(eq(users.id, user.id)),
-      logActivity(userWithTeam?.teamId, user.id, ActivityType.UPDATE_ACCOUNT),
+      logActivity(team?.id, user.id, ActivityType.UPDATE_ACCOUNT),
     ]);
 
     return { success: "Account updated successfully." };
@@ -349,26 +344,19 @@ export const removeTeamMember = validatedActionWithUser(
   removeTeamMemberSchema,
   async (data, _, user) => {
     const { memberId } = data;
-    const userWithTeam = await getUserWithTeam(user.id);
+    const team = await getAllTeams(user.id);
 
-    if (!userWithTeam?.teamId) {
+    if (!team?.id) {
       return { error: "User is not part of a team" };
     }
 
     await db
       .delete(teamMembers)
       .where(
-        and(
-          eq(teamMembers.id, memberId),
-          eq(teamMembers.teamId, userWithTeam.teamId)
-        )
+        and(eq(teamMembers.id, memberId), eq(teamMembers.teamId, team.id))
       );
 
-    await logActivity(
-      userWithTeam.teamId,
-      user.id,
-      ActivityType.REMOVE_TEAM_MEMBER
-    );
+    await logActivity(team.id, user.id, ActivityType.REMOVE_TEAM_MEMBER);
 
     return { success: "Team member removed successfully" };
   }
@@ -383,9 +371,9 @@ export const inviteTeamMember = validatedActionWithUser(
   inviteTeamMemberSchema,
   async (data, _, user) => {
     const { email, role } = data;
-    const userWithTeam = await getUserWithTeam(user.id);
+    const team = await getAllTeams(user.id);
 
-    if (!userWithTeam?.teamId) {
+    if (!team?.id) {
       return { error: "User is not part of a team" };
     }
 
@@ -393,9 +381,7 @@ export const inviteTeamMember = validatedActionWithUser(
       .select()
       .from(users)
       .leftJoin(teamMembers, eq(users.id, teamMembers.userId))
-      .where(
-        and(eq(users.email, email), eq(teamMembers.teamId, userWithTeam.teamId))
-      )
+      .where(and(eq(users.email, email), eq(teamMembers.teamId, team.id)))
       .limit(1);
 
     if (existingMember.length > 0) {
@@ -409,7 +395,7 @@ export const inviteTeamMember = validatedActionWithUser(
       .where(
         and(
           eq(invitations.email, email),
-          eq(invitations.teamId, userWithTeam.teamId),
+          eq(invitations.teamId, team.id),
           eq(invitations.status, "pending")
         )
       )
@@ -421,21 +407,17 @@ export const inviteTeamMember = validatedActionWithUser(
 
     // Create a new invitation
     await db.insert(invitations).values({
-      teamId: userWithTeam.teamId,
+      teamId: team.id,
       email,
       role,
       invitedBy: user.id,
       status: "pending",
     });
 
-    await logActivity(
-      userWithTeam.teamId,
-      user.id,
-      ActivityType.INVITE_TEAM_MEMBER
-    );
+    await logActivity(team.id, user.id, ActivityType.INVITE_TEAM_MEMBER);
 
     // TODO: Send invitation email and include ?inviteId={id} to sign-up URL
-    // await sendInvitationEmail(email, userWithTeam.team.name, role)
+    // await sendInvitationEmail(email, team.name, role)
 
     return { success: "Invitation sent successfully" };
   }

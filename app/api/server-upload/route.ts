@@ -1,4 +1,5 @@
-import { createImage, getUser } from "@/lib/db/queries";
+import { createImage } from "@/lib/db/queries/images";
+import { getUser } from "@/lib/db/queries/users";
 import { generateEmbeddingFromBuffer } from "@/lib/embed";
 import { saveFileToS3 } from "@/lib/s3";
 import { NextRequest, NextResponse } from "next/server";

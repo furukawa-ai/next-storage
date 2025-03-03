@@ -1,4 +1,4 @@
-import { getUser } from "@/lib/db/queries";
+import { getUser } from "@/lib/db/queries/users";
 import { uploadAndStoreImage } from "@/lib/s3";
 import { NextRequest, NextResponse } from "next/server";
 
