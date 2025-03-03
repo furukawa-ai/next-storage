@@ -1,8 +1,10 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useCallback } from "react";
+import { useDropzone } from "react-dropzone";
 import { Button } from "@/components/ui/button";
-import { Upload } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Upload, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -14,57 +16,51 @@ export function ImageUploader({
   projectId: string;
 }) {
   const [isUploading, setIsUploading] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const router = useRouter();
 
-  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
+  const onDrop = useCallback((acceptedFiles: File[]) => {
+    setSelectedFiles(acceptedFiles);
+  }, []);
 
-    const file = files[0];
+  const { getRootProps, getInputProps } = useDropzone({
+    onDrop,
+    accept: {
+      "image/*": [],
+    },
+    maxFiles: 1,
+  });
+
+  const handleUpload = async () => {
+    if (selectedFiles.length === 0) return;
+
     setIsUploading(true);
+    toast.info("Uploading image...");
 
     try {
-      // Step 1: Get a pre-signed URL from the server
-      const response = await fetch(
-        `/api/client-upload?projectId=${projectId}&teamId=${teamId}`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            fileName: file.name,
-            contentType: file.type,
-            fileSize: file.size,
-          }),
-        }
-      );
+      // Create FormData and append file and metadata
+      const formData = new FormData();
+      formData.append("files", selectedFiles[0]);
+      formData.append("projectId", projectId);
+      formData.append("teamId", teamId);
+
+      // Upload directly to the server-upload endpoint
+      const response = await fetch(`/api/server-upload`, {
+        method: "POST",
+        body: formData,
+      });
 
       if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || "Failed to get upload URL");
+        throw new Error(error.error || "Failed to upload image");
       }
 
-      const { uploadUrl, image } = await response.json();
-
-      // Step 2: Upload the file to the pre-signed URL
-      const uploadResponse = await fetch(uploadUrl, {
-        method: "PUT",
-        headers: {
-          "Content-Type": file.type,
-        },
-        body: file,
-      });
-
-      if (!uploadResponse.ok) {
-        console.log(uploadResponse);
-        throw new Error("Failed to upload file");
-      }
+      await response.json();
 
       // Success!
       toast.success("Image uploaded successfully");
       router.refresh();
+      setSelectedFiles([]);
     } catch (error) {
       console.error("Error uploading image:", error);
       toast.error(
@@ -72,30 +68,65 @@ export function ImageUploader({
       );
     } finally {
       setIsUploading(false);
-      // Reset the file input
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
     }
   };
 
   return (
-    <>
-      <input
-        type="file"
-        ref={fileInputRef}
-        onChange={handleUpload}
-        accept="image/*"
-        className="hidden"
-      />
-      <Button
-        onClick={() => fileInputRef.current?.click()}
-        disabled={isUploading}
-        className="flex items-center gap-2"
+    <div className="space-y-4">
+      <div
+        {...getRootProps()}
+        className="flex w-full items-center justify-center"
       >
-        <Upload className="h-4 w-4" />
-        {isUploading ? "Uploading..." : "Upload Image"}
+        <label className="relative flex w-full cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed p-6">
+          <div className="text-center">
+            {isUploading ? (
+              <>
+                <p className="font-semibold">Uploading Image</p>
+                <Loader2 className="mx-auto h-6 w-6 animate-spin" />
+                <p className="text-xs text-muted-foreground">
+                  Please wait while your image is being uploaded
+                </p>
+              </>
+            ) : selectedFiles.length > 0 ? (
+              <p className="mt-2 text-sm font-semibold">
+                {selectedFiles[0].name} selected
+              </p>
+            ) : (
+              <>
+                <div className="mx-auto max-w-min rounded-md border p-2">
+                  <Upload className="mx-auto h-6 w-6" />
+                </div>
+                <p className="mt-2 text-sm font-semibold">
+                  Drag and drop your image here
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Click to browse (PNG, JPG, etc.)
+                </p>
+              </>
+            )}
+          </div>
+        </label>
+
+        <Input {...getInputProps()} className="hidden" disabled={isUploading} />
+      </div>
+
+      <Button
+        onClick={handleUpload}
+        disabled={isUploading || selectedFiles.length === 0}
+        className="flex items-center gap-2 w-full"
+      >
+        {isUploading ? (
+          <>
+            <Loader2 className="h-4 w-4 animate-spin" />
+            Uploading...
+          </>
+        ) : (
+          <>
+            <Upload className="h-4 w-4" />
+            Upload Image
+          </>
+        )}
       </Button>
-    </>
+    </div>
   );
 }
