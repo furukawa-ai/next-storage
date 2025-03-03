@@ -71,7 +71,7 @@ export default async function ProjectPage({
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="max-w-7xl mx-auto px-2">
       <div className="flex justify-between items-center mb-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">{project.name}</h1>
@@ -114,7 +114,7 @@ export default async function ProjectPage({
               ? `Search Results for "${query}" (${images.length})`
               : `Project Images (${images.length})`}
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-0.5">
             {images.map((image) => (
               <ImageCard
                 key={image.id}
