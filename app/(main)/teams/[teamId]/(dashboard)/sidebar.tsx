@@ -12,6 +12,8 @@ import {
   LogOut,
   CreditCard,
   CircleIcon,
+  ToggleLeft,
+  SidebarClose,
 } from "lucide-react";
 import {
   Sidebar,
@@ -24,7 +26,7 @@ import {
   SidebarGroupContent,
   SidebarHeader,
   SidebarFooter,
-  SidebarSeparator,
+  useSidebar,
   SidebarRail,
 } from "@/components/ui/sidebar";
 import Link from "next/link";
@@ -47,6 +49,7 @@ export default function AppSidebar({ teams }: { teams: Team[] }) {
   const router = useRouter();
   const { userPromise } = useUser();
   const user = use(userPromise);
+  const { toggleSidebar } = useSidebar();
 
   const items = [
     { url: `/teams/${teamId}/projects`, icon: FolderOpen, title: "Projects" },
@@ -73,6 +76,12 @@ export default function AppSidebar({ teams }: { teams: Team[] }) {
                   NextStorage
                 </span>
               </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton onClick={toggleSidebar}>
+              <SidebarClose className="h-4 w-4" />
+              <span>Dashboard</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem className="group-data-[collapsible=icon]:hidden">
@@ -159,6 +168,7 @@ export default function AppSidebar({ teams }: { teams: Team[] }) {
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>
+      <SidebarRail />
     </Sidebar>
   );
 }

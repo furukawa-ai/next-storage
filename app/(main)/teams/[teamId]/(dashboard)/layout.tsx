@@ -1,4 +1,4 @@
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { SidebarProvider } from "@/components/ui/sidebar";
 import AppSidebar from "./sidebar";
 import { getUser } from "@/lib/db/queries/users";
 import { getAllTeams } from "@/lib/db/queries/teams";
@@ -17,10 +17,7 @@ export default async function DashboardLayout({
   return (
     <SidebarProvider>
       <AppSidebar teams={teams} />
-      <main className="flex-1">
-        <SidebarTrigger />
-        {children}
-      </main>
+      <main className="flex-1">{children}</main>
     </SidebarProvider>
   );
 }
