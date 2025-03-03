@@ -27,7 +27,7 @@ export function ImageUploader({
     try {
       // Step 1: Get a pre-signed URL from the server
       const response = await fetch(
-        `/api/projects/${projectId}/client-upload?teamId=${teamId}`,
+        `/api/client-upload?projectId=${projectId}&teamId=${teamId}`,
         {
           method: "POST",
           headers: {
