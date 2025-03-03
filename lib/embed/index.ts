@@ -1,96 +1,51 @@
-import { readFileSync } from "fs";
+import { and, cosineDistance, desc, eq, gt, sql } from "drizzle-orm";
 import { VoyageAIClient } from "voyageai";
+import { db } from "../db/drizzle";
+import { images } from "../db/schema";
 
-// Type definitions for multimodal embedding inputs and outputs
-interface MultimodalInput {
-  text: string;
-  image: Buffer;
-}
+const voyageClient = new VoyageAIClient({ apiKey: process.env.VOYAGE_API_KEY });
 
-interface EmbeddingResult {
-  embeddings: number[][];
-  usage: {
-    total_tokens: number;
-  };
-}
-
-/**
- * Generates embeddings for text and image pairs using VoyageAI's multimodal model
- *
- * @param inputs - Array of [text, imageBuffer] pairs to generate embeddings for
- * @param model - The VoyageAI model to use (defaults to "voyage-multimodal-3")
- * @param apiKey - Optional API key (will use VOYAGE_API_KEY environment variable if not provided)
- * @returns Promise resolving to embedding results containing vector representations
- */
-export async function generateEmbedding(
-  inputs: [string, Buffer][],
-  model: string = "voyage-multimodal-3",
-  apiKey?: string
-): Promise<EmbeddingResult> {
-  // Initialize the VoyageAI client
-  const voyageClient = new VoyageAIClient(apiKey ? { apiKey } : {});
-
-  // Convert the input format from [string, Buffer][] to the format expected by the SDK
-  // Using type assertion to bypass TypeScript's type checking for the SDK's complex types
-  // The actual format expected by the VoyageAI API may change, so check their documentation
-  const formattedInputs = inputs.map(([text, image]) => {
-    return {
-      type: "multimodal",
-      content: [
-        { type: "text", text },
-        { type: "image", image: image.toString("base64") },
-      ],
-    };
+export async function generateEmbeddingFromBuffer(
+  input: Buffer
+): Promise<number[]> {
+  const { data } = await voyageClient.multimodalEmbed({
+    inputs: [
+      {
+        content: [
+          {
+            type: "image_base64",
+            imageBase64: `data:image/jpeg;base64,${input.toString("base64")}`,
+          },
+        ],
+      },
+    ],
+    model: "voyage-multimodal-3",
   });
-
-  // Generate embeddings using the multimodalEmbed method with type assertion
-  const result = await voyageClient.multimodalEmbed({
-    inputs: formattedInputs as any,
-    model,
-  });
-
-  // Transform the response to match our expected output format
-  // Ensure we handle undefined values properly
-  const embeddings = result.data?.map((item) => item.embedding || []) || [];
-
-  return {
-    embeddings: embeddings as number[][],
-    usage: {
-      total_tokens: result.usage?.totalTokens || 0,
-    },
-  };
+  if (!data || !data[0].embedding) {
+    throw new Error("No data returned from VoyageAI");
+  }
+  return data[0].embedding;
 }
 
-/**
- * Helper function to load an image from a file path as a Buffer
- *
- * @param imagePath - Path to the image file
- * @returns Buffer containing the image data
- */
-export function loadImageBuffer(imagePath: string): Buffer {
-  return readFileSync(imagePath);
-}
+export async function findSimilarImagesFromBuffer(
+  input: Buffer,
+  projectId: number
+) {
+  const embedding = await generateEmbeddingFromBuffer(input);
+  const similarity = sql<number>`1 - (${cosineDistance(
+    images.embedding,
+    embedding
+  )})`;
 
-// Example usage:
-//
-// import { generateEmbedding, loadImageBuffer } from 'lib/embed';
-//
-// async function example() {
-//   try {
-//     // Load image from file
-//     const imageBuffer = loadImageBuffer('path/to/image.jpg');
-//
-//     // Create input array with text and image pairs
-//     const inputs = [
-//       ["This is a banana.", imageBuffer]
-//     ];
-//
-//     // Generate embeddings
-//     const result = await generateEmbedding(inputs);
-//     console.log(result.embeddings);
-//
-//     // Use embeddings for similarity search, classification, etc.
-//   } catch (error) {
-//     console.error('Error generating embeddings:', error);
-//   }
-// }
+  const similarImages = await db
+    .select({
+      id: images.id,
+      key: images.key,
+      similarity,
+    })
+    .from(images)
+    .where(and(eq(images.projectId, projectId), gt(similarity, 0.5)))
+    .orderBy(desc(similarity))
+    .limit(6);
+  return similarImages;
+}
