@@ -10,7 +10,7 @@ import { NextRequest, NextResponse } from "next/server";
 // POST /api/projects/[projectId]/images - Generate upload URL
 export async function POST(
   req: NextRequest,
-  { params }: { params: { projectId: string } }
+  { params }: { params: Promise<{ projectId: string }> }
 ) {
   try {
     // Authenticate user
@@ -19,8 +19,8 @@ export async function POST(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const projectId = parseInt(params.projectId);
-    if (isNaN(projectId)) {
+    const { projectId } = await params;
+    if (isNaN(Number(projectId))) {
       return NextResponse.json(
         { error: "Invalid project ID" },
         { status: 400 }
@@ -28,7 +28,7 @@ export async function POST(
     }
 
     // Check if project exists
-    const project = await getProjectById(projectId);
+    const project = await getProjectById(Number(projectId));
     if (!project) {
       return NextResponse.json({ error: "Project not found" }, { status: 404 });
     }
@@ -45,7 +45,7 @@ export async function POST(
 
     // Generate upload URL and store image metadata
     const result = await uploadAndStoreImage(
-      projectId,
+      Number(projectId),
       fileName,
       contentType,
       fileSize
@@ -64,7 +64,7 @@ export async function POST(
 // GET /api/projects/[projectId]/images - List all images for a project
 export async function GET(
   req: NextRequest,
-  { params }: { params: { projectId: string } }
+  { params }: { params: Promise<{ projectId: string }> }
 ) {
   try {
     // Authenticate user
@@ -73,8 +73,8 @@ export async function GET(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const projectId = parseInt(params.projectId);
-    if (isNaN(projectId)) {
+    const { projectId } = await params;
+    if (isNaN(Number(projectId))) {
       return NextResponse.json(
         { error: "Invalid project ID" },
         { status: 400 }
@@ -82,13 +82,13 @@ export async function GET(
     }
 
     // Check if project exists
-    const project = await getProjectById(projectId);
+    const project = await getProjectById(Number(projectId));
     if (!project) {
       return NextResponse.json({ error: "Project not found" }, { status: 404 });
     }
 
     // Get all images for the project
-    const images = await getImagesForProject(projectId);
+    const images = await getImagesForProject(Number(projectId));
 
     return NextResponse.json({ images });
   } catch (error) {
@@ -103,7 +103,7 @@ export async function GET(
 // DELETE /api/projects/[projectId]/images/[imageId] - Delete an image
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { projectId: string; imageId: string } }
+  { params }: { params: Promise<{ projectId: string }> }
 ) {
   try {
     // Authenticate user
@@ -112,8 +112,8 @@ export async function DELETE(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const projectId = parseInt(params.projectId);
-    if (isNaN(projectId)) {
+    const { projectId } = await params;
+    if (isNaN(Number(projectId))) {
       return NextResponse.json(
         { error: "Invalid project ID" },
         { status: 400 }
@@ -132,13 +132,13 @@ export async function DELETE(
     }
 
     // Get image details
-    const image = await getImageById(parseInt(imageId));
+    const image = await getImageById(Number(imageId));
     if (!image) {
       return NextResponse.json({ error: "Image not found" }, { status: 404 });
     }
 
     // Check if image belongs to the specified project
-    if (image.projectId !== projectId) {
+    if (image.projectId !== Number(projectId)) {
       return NextResponse.json(
         { error: "Image does not belong to this project" },
         { status: 403 }
@@ -146,7 +146,7 @@ export async function DELETE(
     }
 
     // Delete image from S3 and update database
-    await deleteImageWithFile(parseInt(imageId), image.url);
+    await deleteImageWithFile(Number(imageId), image.url);
 
     return NextResponse.json({ success: true });
   } catch (error) {
