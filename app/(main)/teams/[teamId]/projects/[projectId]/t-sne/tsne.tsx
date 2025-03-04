@@ -4,17 +4,20 @@ import { useEffect, useRef, useState } from "react";
 import * as d3 from "d3";
 import { ImagePreview } from "@/components/image-preview";
 
-// Utility functions from the commented code
-const zeros = (n: number): Float64Array => {
-  if (typeof n === "undefined" || isNaN(n)) return new Float64Array(0);
-  if (typeof ArrayBuffer === "undefined") {
-    const arr = new Float64Array(n);
-    for (let i = 0; i < n; i++) arr[i] = 0;
-    return arr;
-  }
-  return new Float64Array(n);
-};
+// t-SNEアルゴリズムの実装に必要なユーティリティ関数群
 
+/**
+ * 指定された長さの0で初期化されたFloat64Arrayを作成する
+ * @param n 配列の長さ
+ * @returns 0で初期化されたFloat64Array
+ */
+const zeros = (n: number): Float64Array => new Float64Array(n);
+
+/**
+ * ガウス分布（正規分布）に従う乱数を生成する
+ * Box-Muller変換を使用して実装
+ * @returns ガウス分布に従う乱数を生成する関数
+ */
 const gaussRandom = () => {
   let return_v = false;
   let v_val = 0.0;
@@ -35,39 +38,57 @@ const gaussRandom = () => {
   return _gaussRandom();
 };
 
+/**
+ * 正規分布に従う乱数を生成する
+ * @param mu 平均値
+ * @param std 標準偏差
+ * @returns 正規分布に従う乱数
+ */
 const randn = (mu: number, std: number) => mu + gaussRandom() * std;
 
+/**
+ * 2次元の正規分布に従う乱数行列を生成する
+ * @param n 行数
+ * @param d 列数
+ * @param s オプション：特定の値で初期化する場合の値
+ * @returns 2次元の乱数行列
+ */
 const randn2d = (n: number, d: number, s?: number) => {
-  const uses = typeof s !== "undefined";
   const x: number[][] = [];
   for (let i = 0; i < n; i++) {
     const xhere: number[] = [];
     for (let j = 0; j < d; j++) {
-      if (uses) {
-        xhere.push(s);
-      } else {
-        xhere.push(randn(0.0, 1e-4));
-      }
+      xhere.push(s ?? randn(0.0, 1e-4));
     }
     x.push(xhere);
   }
   return x;
 };
 
+/**
+ * 2つのベクトル間のユークリッド距離の2乗を計算する
+ * @param x1 第1のベクトル
+ * @param x2 第2のベクトル
+ * @returns ユークリッド距離の2乗
+ */
 const L2 = (x1: number[], x2: number[]) => {
-  const D = x1.length;
   let d = 0;
-  for (let i = 0; i < D; i++) {
-    const x1i = x1[i];
-    const x2i = x2[i];
-    d += (x1i - x2i) * (x1i - x2i);
+  for (let i = 0; i < x1.length; i++) {
+    const diff = x1[i] - x2[i];
+    d += diff * diff;
   }
   return d;
 };
 
+/**
+ * データ行列から距離行列を計算する
+ * @param X 入力データ行列
+ * @returns 距離行列（Float64Array形式）
+ */
 const xtod = (X: number[][]) => {
   const N = X.length;
   const dist = zeros(N * N);
+  // 対称行列として距離を計算
   for (let i = 0; i < N; i++) {
     for (let j = i + 1; j < N; j++) {
       const d = L2(X[i], X[j]);
@@ -78,6 +99,14 @@ const xtod = (X: number[][]) => {
   return dist;
 };
 
+/**
+ * 距離行列から確率行列を計算する
+ * 二分探索を使用してperplexityに基づく適切な確率を求める
+ * @param D 距離行列
+ * @param perplexity 目標とするperplexity値
+ * @param tol 許容誤差
+ * @returns 確率行列
+ */
 const d2p = (D: Float64Array, perplexity: number, tol: number) => {
   const Nf = Math.sqrt(D.length);
   const N = Math.floor(Nf);
@@ -86,6 +115,7 @@ const d2p = (D: Float64Array, perplexity: number, tol: number) => {
   const P = zeros(N * N);
   const prow = zeros(N);
 
+  // 各点について二分探索で適切な確率を計算
   for (let i = 0; i < N; i++) {
     let betamin = -Infinity;
     let betamax = Infinity;
@@ -95,6 +125,7 @@ const d2p = (D: Float64Array, perplexity: number, tol: number) => {
     let num = 0;
 
     while (!done) {
+      // 現在のbeta値で確率を計算
       let psum = 0.0;
       for (let j = 0; j < N; j++) {
         let pj = Math.exp(-D[i * N + j] * beta);
@@ -103,6 +134,7 @@ const d2p = (D: Float64Array, perplexity: number, tol: number) => {
         psum += pj;
       }
 
+      // エントロピーを計算
       let Hhere = 0.0;
       for (let j = 0; j < N; j++) {
         let pj = psum === 0 ? 0 : prow[j] / psum;
@@ -110,6 +142,7 @@ const d2p = (D: Float64Array, perplexity: number, tol: number) => {
         if (pj > 1e-7) Hhere -= pj * Math.log(pj);
       }
 
+      // 二分探索で適切なbeta値を探索
       if (Hhere > Htarget) {
         betamin = beta;
         beta = betamax === Infinity ? beta * 2 : (beta + betamax) / 2;
@@ -123,11 +156,13 @@ const d2p = (D: Float64Array, perplexity: number, tol: number) => {
       if (num >= maxtries) done = true;
     }
 
+    // 計算された確率を保存
     for (let j = 0; j < N; j++) {
       P[i * N + j] = prow[j];
     }
   }
 
+  // 対称化と正規化
   const Pout = zeros(N * N);
   const N2 = N * 2;
   for (let i = 0; i < N; i++) {
@@ -139,39 +174,48 @@ const d2p = (D: Float64Array, perplexity: number, tol: number) => {
   return Pout;
 };
 
+// 符号関数の実装
 const sign = (x: number) => (x > 0 ? 1 : x < 0 ? -1 : 0);
 
+/**
+ * t-SNEアルゴリズムのメインクラス
+ * 高次元データを2次元空間に埋め込む
+ */
 class tSNE {
-  perplexity: number;
-  dim: number;
-  epsilon: number;
-  iter: number;
-  N: number = 0;
-  P: Float64Array = new Float64Array(0);
-  Y: number[][] = [];
-  gains: number[][] = [];
-  ystep: number[][] = [];
+  perplexity: number; // 近傍の数を制御するパラメータ
+  dim: number; // 出力次元数（通常は2）
+  epsilon: number; // 学習率
+  iter: number; // 現在のイテレーション数
+  N: number = 0; // データポイントの数
+  P: Float64Array = new Float64Array(0); // 入力空間の確率行列
+  Y: number[][] = []; // 出力空間の座標
+  gains: number[][] = []; // 適応的な学習率のゲイン
+  ystep: number[][] = []; // 更新ステップ
 
   constructor(
     opt: { perplexity?: number; dim?: number; epsilon?: number } = {}
   ) {
-    this.perplexity = opt.perplexity || 30;
-    this.dim = opt.dim || 2;
-    this.epsilon = opt.epsilon || 10;
+    this.perplexity = opt.perplexity ?? 30;
+    this.dim = opt.dim ?? 2;
+    this.epsilon = opt.epsilon ?? 0.5;
     this.iter = 0;
   }
 
+  /**
+   * 入力データを初期化する
+   * @param X 高次元の入力データ
+   */
   initDataRaw(X: number[][]) {
-    const N = X.length;
-    const D = X[0].length;
-    if (N === 0) throw new Error("X is empty? You must have some data!");
-    if (D === 0) throw new Error("X[0] is empty? Where is the data?");
+    if (!X.length || !X[0].length) throw new Error("Invalid input data");
     const dists = xtod(X);
     this.P = d2p(dists, this.perplexity, 1e-4);
-    this.N = N;
+    this.N = X.length;
     this.initSolution();
   }
 
+  /**
+   * 出力空間の初期解を生成する
+   */
   initSolution() {
     this.Y = randn2d(this.N, this.dim);
     this.gains = randn2d(this.N, this.dim, 1.0);
@@ -179,14 +223,20 @@ class tSNE {
     this.iter = 0;
   }
 
+  /**
+   * t-SNEの1ステップを実行する
+   * @returns 現在のコスト値
+   */
   step() {
     this.iter += 1;
     const N = this.N;
 
+    // 勾配とコストを計算
     const cg = this.costGrad(this.Y);
     const cost = cg.cost;
     const grad = cg.grad;
 
+    // モーメンタムと適応的な学習率を使用して更新
     const ymean = zeros(this.dim);
     for (let i = 0; i < N; i++) {
       for (let d = 0; d < this.dim; d++) {
@@ -194,19 +244,23 @@ class tSNE {
         const sid = this.ystep[i][d];
         const gainid = this.gains[i][d];
 
+        // 適応的な学習率の更新
         let newgain = sign(gid) === sign(sid) ? gainid * 0.8 : gainid + 0.2;
         if (newgain < 0.01) newgain = 0.01;
         this.gains[i][d] = newgain;
 
+        // モーメンタムの更新（イテレーション数に応じて変化）
         const momval = this.iter < 250 ? 0.5 : 0.8;
         const newsid = momval * sid - this.epsilon * newgain * grad[i][d];
         this.ystep[i][d] = newsid;
 
+        // 座標の更新
         this.Y[i][d] += newsid;
         ymean[d] += this.Y[i][d];
       }
     }
 
+    // 平均を0に正規化
     for (let i = 0; i < N; i++) {
       for (let d = 0; d < this.dim; d++) {
         this.Y[i][d] -= ymean[d] / N;
@@ -216,13 +270,20 @@ class tSNE {
     return cost;
   }
 
+  /**
+   * コストと勾配を計算する
+   * @param Y 現在の出力座標
+   * @returns コストと勾配
+   */
   costGrad(Y: number[][]) {
     const N = this.N;
     const dim = this.dim;
     const P = this.P;
 
+    // 初期のイテレーションではより強い引力を適用
     const pmul = this.iter < 100 ? 4 : 1;
 
+    // 出力空間での距離行列を計算
     const Qu = zeros(N * N);
     let qsum = 0.0;
     for (let i = 0; i < N; i++) {
@@ -239,12 +300,14 @@ class tSNE {
       }
     }
 
+    // 確率行列の正規化
     const NN = N * N;
     const Q = zeros(NN);
     for (let q = 0; q < NN; q++) {
       Q[q] = Math.max(Qu[q] / qsum, 1e-100);
     }
 
+    // コストと勾配の計算
     let cost = 0.0;
     const grad: number[][] = [];
     for (let i = 0; i < N; i++) {
