@@ -12,6 +12,7 @@ import {
   Settings,
   Users,
   ChartScatter,
+  Tag,
 } from "lucide-react";
 import {
   Sidebar,
@@ -65,6 +66,11 @@ export default function AppSidebar({ teams }: { teams: Team[] }) {
       url: `/teams/${teamId}/projects/${projectId}/images`,
       icon: Image,
       title: "Images",
+    },
+    {
+      url: `/teams/${teamId}/projects/${projectId}/labels`,
+      icon: Tag,
+      title: "Labels",
     },
     {
       url: `/teams/${teamId}/projects/${projectId}/t-sne`,
