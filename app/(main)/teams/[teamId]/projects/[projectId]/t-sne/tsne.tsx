@@ -112,6 +112,62 @@ export function TSNEVisualization({
   const [scaleRange, setScaleRange] = useState(2);
   const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
   const [error, setError] = useState<string | null>(null);
+  const [transform, setTransform] = useState({ scale: 1, x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+
+  // Handle zoom
+  const handleWheel = (e: React.WheelEvent) => {
+    e.preventDefault();
+    const delta = e.deltaY;
+    const scaleFactor = delta > 0 ? 0.9 : 1.1;
+    const newScale = Math.max(0.1, Math.min(5, transform.scale * scaleFactor));
+
+    // Calculate cursor position relative to the container
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+
+    const cursorX = e.clientX - rect.left;
+    const cursorY = e.clientY - rect.top;
+
+    // Adjust transform to zoom around cursor
+    const newX = cursorX - (cursorX - transform.x) * scaleFactor;
+    const newY = cursorY - (cursorY - transform.y) * scaleFactor;
+
+    setTransform({
+      scale: newScale,
+      x: newX,
+      y: newY,
+    });
+  };
+
+  // Handle pan
+  const handleMouseDown = (e: React.MouseEvent) => {
+    setIsDragging(true);
+    setDragStart({
+      x: e.clientX - transform.x,
+      y: e.clientY - transform.y,
+    });
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!isDragging) return;
+
+    setTransform({
+      ...transform,
+      x: e.clientX - dragStart.x,
+      y: e.clientY - dragStart.y,
+    });
+  };
+
+  const handleMouseUp = () => {
+    setIsDragging(false);
+  };
+
+  // Handle mouse leave
+  const handleMouseLeave = () => {
+    setIsDragging(false);
+  };
 
   // レスポンシブ対応
   useEffect(() => {
@@ -316,20 +372,35 @@ export function TSNEVisualization({
       <div
         ref={containerRef}
         className="relative w-full h-[600px] border rounded-lg overflow-hidden"
+        onWheel={handleWheel}
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={handleMouseUp}
+        onMouseLeave={handleMouseLeave}
       >
         <svg className="w-full h-full">
-          <Axis
-            type="x"
-            domain={[-scaleRange, scaleRange]}
-            range={[margin.left, width - margin.right]}
-          />
-          <Axis
-            type="y"
-            domain={[-scaleRange, scaleRange]}
-            range={[height - margin.bottom, margin.top]}
-          />
+          <g
+            transform={`translate(${transform.x},${transform.y}) scale(${transform.scale})`}
+          >
+            <Axis
+              type="x"
+              domain={[-scaleRange, scaleRange]}
+              range={[margin.left, width - margin.right]}
+            />
+            <Axis
+              type="y"
+              domain={[-scaleRange, scaleRange]}
+              range={[height - margin.bottom, margin.top]}
+            />
+          </g>
         </svg>
-        <div className="absolute inset-0">
+        <div
+          className="absolute inset-0"
+          style={{
+            transform: `translate(${transform.x}px, ${transform.y}px) scale(${transform.scale})`,
+            transformOrigin: "0 0",
+          }}
+        >
           {points.map((point, i) => (
             <Point key={i} x={point.x} y={point.y} imageKey={point.key} />
           ))}
