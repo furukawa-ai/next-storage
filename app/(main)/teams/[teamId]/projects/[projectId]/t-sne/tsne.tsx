@@ -378,22 +378,6 @@ export function TSNEVisualization({
         onMouseUp={handleMouseUp}
         onMouseLeave={handleMouseLeave}
       >
-        <svg className="w-full h-full">
-          <g
-            transform={`translate(${transform.x},${transform.y}) scale(${transform.scale})`}
-          >
-            <Axis
-              type="x"
-              domain={[-scaleRange, scaleRange]}
-              range={[margin.left, width - margin.right]}
-            />
-            <Axis
-              type="y"
-              domain={[-scaleRange, scaleRange]}
-              range={[height - margin.bottom, margin.top]}
-            />
-          </g>
-        </svg>
         <div
           className="absolute inset-0"
           style={{
