@@ -1,7 +1,7 @@
-import { notFound } from "next/navigation";
 import { getImagesForProject } from "@/lib/db/queries/images";
-import { TSNE } from "./tsne";
+import { TSNEVisualization } from "./tsne";
 import { getProjectById } from "@/lib/db/queries/projects";
+import { notFound } from "next/navigation";
 
 export default async function TSNESPage({
   params,
@@ -14,7 +14,7 @@ export default async function TSNESPage({
 
   const images = await getImagesForProject(parseInt(projectId));
   return (
-    <TSNE
+    <TSNEVisualization
       data={images
         .filter((image) => image.embedding)
         .map((image) => ({ key: image.key, embedding: image.embedding! }))}

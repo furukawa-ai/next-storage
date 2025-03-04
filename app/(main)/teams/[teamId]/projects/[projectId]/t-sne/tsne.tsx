@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ImagePreview } from "@/components/image-preview";
+import { TSNE } from "./tsne-algorithm";
 
 // t-SNEアルゴリズムの実装に必要なユーティリティ関数群
 
@@ -333,38 +334,16 @@ interface PointProps {
 }
 
 function Point({ x, y, imageKey }: PointProps) {
-  const tooltipRef = useRef<HTMLDivElement>(null);
-
   return (
-    <>
-      <div
-        className="absolute w-10 h-10 -translate-x-1/2 -translate-y-1/2 cursor-pointer hover:z-10 transition-transform hover:scale-110"
-        style={{ left: x, top: y }}
-        onMouseEnter={(e) => {
-          if (tooltipRef.current) {
-            tooltipRef.current.style.opacity = "0.9";
-            tooltipRef.current.style.left = `${e.pageX + 10}px`;
-            tooltipRef.current.style.top = `${e.pageY - 28}px`;
-            tooltipRef.current.textContent = `Key: ${imageKey}`;
-          }
-        }}
-        onMouseLeave={() => {
-          if (tooltipRef.current) {
-            tooltipRef.current.style.opacity = "0";
-          }
-        }}
-      >
-        <ImagePreview
-          imageKey={imageKey}
-          className="w-full h-full rounded-full"
-        />
-      </div>
-      <div
-        ref={tooltipRef}
-        className="fixed bg-black text-white px-2 py-1 rounded text-sm pointer-events-none transition-opacity duration-200"
-        style={{ opacity: 0 }}
+    <div
+      className="absolute w-10 h-10 -translate-x-1/2 -translate-y-1/2 cursor-pointer hover:z-10 transition-transform hover:scale-110"
+      style={{ left: x, top: y }}
+    >
+      <ImagePreview
+        imageKey={imageKey}
+        className="w-full h-full rounded-full"
       />
-    </>
+    </div>
   );
 }
 
@@ -442,14 +421,14 @@ function Axis({ type, domain, range, ticks = 5 }: AxisProps) {
   );
 }
 
-export function TSNE({
+export function TSNEVisualization({
   data,
 }: {
   data: { key: string; embedding: number[] }[];
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const animationFrameRef = useRef<number | undefined>(undefined);
-  const [tsne, setTsne] = useState<tSNE | null>(null);
+  const [tsne, setTsne] = useState<TSNE | null>(null);
   const [iterations, setIterations] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
   const [points, setPoints] = useState<{ x: number; y: number; key: string }[]>(
@@ -481,7 +460,7 @@ export function TSNE({
     if (!data || data.length === 0) return;
 
     try {
-      const tsneInstance = new tSNE({
+      const tsneInstance = new TSNE({
         perplexity,
         dim: 2,
         epsilon,
