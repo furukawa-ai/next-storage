@@ -109,7 +109,6 @@ export function TSNEVisualization({
   );
   const [perplexity, setPerplexity] = useState(20);
   const [epsilon, setEpsilon] = useState(0.5);
-  const [scaleRange, setScaleRange] = useState(2);
   const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
   const [error, setError] = useState<string | null>(null);
   const [transform, setTransform] = useState({ scale: 1, x: 0, y: 0 });
@@ -233,16 +232,8 @@ export function TSNEVisualization({
 
           // 座標の更新をバッチで行う
           const newPoints = tsne.Y.map((d, i) => ({
-            x: scaleLinear(
-              d[0],
-              [-scaleRange, scaleRange],
-              [margin.left, width - margin.right]
-            ),
-            y: scaleLinear(
-              d[1],
-              [-scaleRange, scaleRange],
-              [height - margin.bottom, margin.top]
-            ),
+            x: scaleLinear(d[0], [-2, 2], [margin.left, width - margin.right]),
+            y: scaleLinear(d[1], [-2, 2], [height - margin.bottom, margin.top]),
             key: data[i].key,
           }));
           setPoints(newPoints);
@@ -259,16 +250,8 @@ export function TSNEVisualization({
 
       // Initialize points
       const initialPoints = tsne.Y.map((d, i) => ({
-        x: scaleLinear(
-          d[0],
-          [-scaleRange, scaleRange],
-          [margin.left, width - margin.right]
-        ),
-        y: scaleLinear(
-          d[1],
-          [-scaleRange, scaleRange],
-          [height - margin.bottom, margin.top]
-        ),
+        x: scaleLinear(d[0], [-2, 2], [margin.left, width - margin.right]),
+        y: scaleLinear(d[1], [-2, 2], [height - margin.bottom, margin.top]),
         key: data[i].key,
       }));
       setPoints(initialPoints);
@@ -287,7 +270,7 @@ export function TSNEVisualization({
       console.error("Error in visualization:", err);
       setIsRunning(false);
     }
-  }, [tsne, isRunning, data, dimensions, scaleRange]);
+  }, [tsne, isRunning, data, dimensions]);
 
   const margin = { top: 20, right: 20, bottom: 30, left: 40 };
   const { width, height } = dimensions;
@@ -344,24 +327,6 @@ export function TSNEVisualization({
             />
             <span className="text-sm text-gray-500 w-8">
               {epsilon.toFixed(1)}
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <label htmlFor="scaleRange" className="text-sm font-medium">
-              Scale Range:
-            </label>
-            <input
-              id="scaleRange"
-              type="range"
-              min="0.5"
-              max="10"
-              step="0.5"
-              value={scaleRange}
-              onChange={(e) => setScaleRange(Number(e.target.value))}
-              className="w-32"
-            />
-            <span className="text-sm text-gray-500 w-8">
-              {scaleRange.toFixed(1)}
             </span>
           </div>
         </div>
