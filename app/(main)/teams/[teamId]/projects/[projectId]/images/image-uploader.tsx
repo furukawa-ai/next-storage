@@ -41,7 +41,7 @@ export function ImageUploader({
     accept: {
       "image/*": [],
     },
-    maxFiles: 10,
+    maxFiles: 50,
   });
 
   const handleUpload = async () => {

@@ -33,7 +33,7 @@ export default async function ProjectPage({
   }
 
   return (
-    <div className="p-2 space-y-4">
+    <div className="flex-1 p-2 space-y-4">
       <div className="flex justify-between items-center">
         <SearchForm teamId={teamId} projectId={projectId} />
         <ImageUploader teamId={teamId} projectId={projectId} />
@@ -52,7 +52,7 @@ export default async function ProjectPage({
               ? `Search Results for "${query}" (${images.length})`
               : `Project Images (${images.length})`}
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-0.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-0.5">
             {images.map((image) => (
               <ImageCard
                 key={image.id}
