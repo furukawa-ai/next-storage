@@ -46,6 +46,15 @@ export const projects = pgTable("projects", {
   deletedAt: timestamp("deleted_at"),
 });
 
+export const labels = pgTable("labels", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id")
+    .notNull()
+    .references(() => projects.id),
+  name: varchar("name", { length: 100 }).notNull(),
+  color: varchar("color", { length: 7 }).notNull(), // Format: #RRGGBB
+});
+
 export const images = pgTable(
   "images",
   {
@@ -120,6 +129,7 @@ export const projectsRelations = relations(projects, ({ one, many }) => ({
     references: [teams.id],
   }),
   images: many(images),
+  labels: many(labels),
 }));
 
 export const imagesRelations = relations(images, ({ one }) => ({
@@ -167,6 +177,13 @@ export const activityLogsRelations = relations(activityLogs, ({ one }) => ({
   }),
 }));
 
+export const labelsRelations = relations(labels, ({ one }) => ({
+  project: one(projects, {
+    fields: [labels.projectId],
+    references: [projects.id],
+  }),
+}));
+
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
 export type Team = typeof teams.$inferSelect;
@@ -181,6 +198,8 @@ export type ActivityLog = typeof activityLogs.$inferSelect;
 export type NewActivityLog = typeof activityLogs.$inferInsert;
 export type Invitation = typeof invitations.$inferSelect;
 export type NewInvitation = typeof invitations.$inferInsert;
+export type Label = typeof labels.$inferSelect;
+export type NewLabel = typeof labels.$inferInsert;
 
 export type TeamDataWithMembers = Team & {
   teamMembers: (TeamMember & {
