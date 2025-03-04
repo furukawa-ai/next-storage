@@ -58,7 +58,7 @@ const randn2d = (n: number, d: number, s?: number) => {
   for (let i = 0; i < n; i++) {
     const xhere: number[] = [];
     for (let j = 0; j < d; j++) {
-      xhere.push(s ?? randn(0.0, 1e-4));
+      xhere.push(s ?? randn(0.0, 0.1));
     }
     x.push(xhere);
   }
@@ -385,6 +385,7 @@ export function TSNE({
   );
   const [perplexity, setPerplexity] = useState(20);
   const [epsilon, setEpsilon] = useState(0.5);
+  const [scaleRange, setScaleRange] = useState(2);
   const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
   const [error, setError] = useState<string | null>(null);
 
@@ -408,6 +409,7 @@ export function TSNE({
     if (!data || data.length === 0) return;
 
     try {
+      console.log("Data length:", data.length);
       const tsneInstance = new tSNE({
         perplexity,
         dim: 2,
@@ -415,7 +417,9 @@ export function TSNE({
       });
 
       const embeddings = data.map((item) => item.embedding);
+      console.log("Embeddings length:", embeddings.length);
       tsneInstance.initDataRaw(embeddings);
+      console.log("Initial Y coordinates:", tsneInstance.Y);
       setTsne(tsneInstance);
       setIterations(0);
       setError(null);
@@ -441,56 +445,48 @@ export function TSNE({
       // スケールの設定（データに基づく動的なスケール）
       const x = d3
         .scaleLinear()
-        .domain([-50, 50]) // 固定のドメインを使用
+        .domain([-scaleRange, scaleRange])
         .range([margin.left, width - margin.right]);
 
       const y = d3
         .scaleLinear()
-        .domain([-50, 50]) // 固定のドメインを使用
+        .domain([-scaleRange, scaleRange])
         .range([height - margin.bottom, margin.top]);
 
       const xAxis = d3.axisBottom(x);
       const yAxis = d3.axisLeft(y);
 
-      // ズーム機能の追加
-      const zoom = d3
-        .zoom<SVGSVGElement, unknown>()
-        .scaleExtent([0.1, 5]) // ズームの範囲を制限
-        .translateExtent([
-          [0, 0],
-          [width, height],
-        ]) // パンの範囲を制限
-        .on("zoom", (event) => {
-          const { transform } = event;
-          svg.selectAll("g").attr("transform", transform);
-        });
+      // ズーム可能なグループを作成
+      const zoomableGroup = svg.append("g").attr("class", "zoomable");
 
-      // 初期のズーム設定
-      svg.call(
-        zoom.transform,
-        d3.zoomIdentity.translate(width / 2, height / 2).scale(0.8)
-      ); // 初期スケールを0.8に設定
-
-      svg.call(zoom);
-
-      // 軸の追加
-      svg
+      // 軸の追加（ズーム可能なグループ内に追加）
+      zoomableGroup
         .append("g")
         .attr("transform", `translate(0,${height - margin.bottom})`)
         .call(xAxis);
 
-      svg
+      zoomableGroup
         .append("g")
         .attr("transform", `translate(${margin.left},0)`)
         .call(yAxis);
 
-      // 背景の追加
-      svg
+      // 背景の追加（ズーム可能なグループ内に追加）
+      zoomableGroup
         .append("rect")
         .attr("width", width)
         .attr("height", height)
         .attr("fill", "white")
         .attr("pointer-events", "all");
+
+      // 点の描画（ズーム可能なグループ内に追加）
+      zoomableGroup
+        .selectAll("g")
+        .data(tsne.Y)
+        .enter()
+        .append("g")
+        .attr("transform", (d) => `translate(${x(d[0])},${y(d[1])})`)
+        .attr("class", "point-group")
+        .attr("pointer-events", "none");
 
       // バッチ更新の実装
       const BATCH_SIZE = 5;
@@ -602,6 +598,24 @@ export function TSNE({
             />
             <span className="text-sm text-gray-500 w-8">
               {epsilon.toFixed(1)}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <label htmlFor="scaleRange" className="text-sm font-medium">
+              Scale Range:
+            </label>
+            <input
+              id="scaleRange"
+              type="range"
+              min="0.5"
+              max="10"
+              step="0.5"
+              value={scaleRange}
+              onChange={(e) => setScaleRange(Number(e.target.value))}
+              className="w-32"
+            />
+            <span className="text-sm text-gray-500 w-8">
+              {scaleRange.toFixed(1)}
             </span>
           </div>
         </div>
