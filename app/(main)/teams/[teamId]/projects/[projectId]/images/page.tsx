@@ -13,7 +13,7 @@ export type SearchResult = {
   similarity: number;
 };
 
-export default async function ProjectPage({
+export default async function ImagesPage({
   params,
   searchParams,
 }: {
