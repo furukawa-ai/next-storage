@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import * as d3 from "d3";
 import { ImagePreview } from "@/components/image-preview";
 
 // t-SNEアルゴリズムの実装に必要なユーティリティ関数群
@@ -369,12 +368,85 @@ function Point({ x, y, imageKey }: PointProps) {
   );
 }
 
+// スケーリング関数
+function scaleLinear(
+  value: number,
+  domain: [number, number],
+  range: [number, number]
+): number {
+  const domainDiff = domain[1] - domain[0];
+  const rangeDiff = range[1] - range[0];
+  const scale = rangeDiff / domainDiff;
+  return range[0] + (value - domain[0]) * scale;
+}
+
+// 軸のティック生成関数
+function generateTicks(min: number, max: number, count: number): number[] {
+  const step = (max - min) / (count - 1);
+  return Array.from({ length: count }, (_, i) => min + step * i);
+}
+
+// 軸コンポーネント
+interface AxisProps {
+  type: "x" | "y";
+  domain: [number, number];
+  range: [number, number];
+  ticks?: number;
+}
+
+function Axis({ type, domain, range, ticks = 5 }: AxisProps) {
+  const tickValues = generateTicks(domain[0], domain[1], ticks);
+  const isX = type === "x";
+
+  return (
+    <g
+      className="axis"
+      transform={isX ? `translate(0,${range[1]})` : `translate(${range[0]},0)`}
+    >
+      <line
+        x1={isX ? range[0] : 0}
+        y1={isX ? 0 : range[0]}
+        x2={isX ? range[1] : 0}
+        y2={isX ? 0 : range[1]}
+        stroke="black"
+        strokeWidth="1"
+      />
+      {tickValues.map((tick, i) => {
+        const pos = scaleLinear(tick, domain, range);
+        return (
+          <g
+            key={i}
+            transform={isX ? `translate(${pos},0)` : `translate(0,${pos})`}
+          >
+            <line
+              x1={isX ? 0 : -5}
+              y1={isX ? 0 : 0}
+              x2={isX ? 0 : 5}
+              y2={isX ? 5 : 0}
+              stroke="black"
+              strokeWidth="1"
+            />
+            <text
+              x={isX ? 0 : -10}
+              y={isX ? 20 : 0}
+              textAnchor={isX ? "middle" : "end"}
+              alignmentBaseline={isX ? "hanging" : "middle"}
+              fontSize="12"
+            >
+              {tick.toFixed(1)}
+            </text>
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
 export function TSNE({
   data,
 }: {
   data: { key: string; embedding: number[] }[];
 }) {
-  const svgRef = useRef<SVGSVGElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const animationFrameRef = useRef<number | undefined>(undefined);
   const [tsne, setTsne] = useState<tSNE | null>(null);
@@ -409,7 +481,6 @@ export function TSNE({
     if (!data || data.length === 0) return;
 
     try {
-      console.log("Data length:", data.length);
       const tsneInstance = new tSNE({
         perplexity,
         dim: 2,
@@ -417,9 +488,7 @@ export function TSNE({
       });
 
       const embeddings = data.map((item) => item.embedding);
-      console.log("Embeddings length:", embeddings.length);
       tsneInstance.initDataRaw(embeddings);
-      console.log("Initial Y coordinates:", tsneInstance.Y);
       setTsne(tsneInstance);
       setIterations(0);
       setError(null);
@@ -432,61 +501,11 @@ export function TSNE({
   }, [data, perplexity, epsilon]);
 
   useEffect(() => {
-    if (!tsne || !svgRef.current || !isRunning) return;
+    if (!tsne || !isRunning) return;
 
     try {
-      const svg = d3.select<SVGSVGElement, unknown>(svgRef.current);
-      const { width, height } = dimensions;
       const margin = { top: 20, right: 20, bottom: 30, left: 40 };
-
-      // 既存の要素をクリア
-      svg.selectAll("*").remove();
-
-      // スケールの設定（データに基づく動的なスケール）
-      const x = d3
-        .scaleLinear()
-        .domain([-scaleRange, scaleRange])
-        .range([margin.left, width - margin.right]);
-
-      const y = d3
-        .scaleLinear()
-        .domain([-scaleRange, scaleRange])
-        .range([height - margin.bottom, margin.top]);
-
-      const xAxis = d3.axisBottom(x);
-      const yAxis = d3.axisLeft(y);
-
-      // ズーム可能なグループを作成
-      const zoomableGroup = svg.append("g").attr("class", "zoomable");
-
-      // 軸の追加（ズーム可能なグループ内に追加）
-      zoomableGroup
-        .append("g")
-        .attr("transform", `translate(0,${height - margin.bottom})`)
-        .call(xAxis);
-
-      zoomableGroup
-        .append("g")
-        .attr("transform", `translate(${margin.left},0)`)
-        .call(yAxis);
-
-      // 背景の追加（ズーム可能なグループ内に追加）
-      zoomableGroup
-        .append("rect")
-        .attr("width", width)
-        .attr("height", height)
-        .attr("fill", "white")
-        .attr("pointer-events", "all");
-
-      // 点の描画（ズーム可能なグループ内に追加）
-      zoomableGroup
-        .selectAll("g")
-        .data(tsne.Y)
-        .enter()
-        .append("g")
-        .attr("transform", (d) => `translate(${x(d[0])},${y(d[1])})`)
-        .attr("class", "point-group")
-        .attr("pointer-events", "none");
+      const { width, height } = dimensions;
 
       // バッチ更新の実装
       const BATCH_SIZE = 5;
@@ -498,7 +517,7 @@ export function TSNE({
         try {
           // 複数ステップをバッチ処理
           for (let i = 0; i < BATCH_SIZE; i++) {
-            const cost = tsne.step();
+            tsne.step();
             frameCount++;
           }
 
@@ -506,8 +525,16 @@ export function TSNE({
 
           // 座標の更新をバッチで行う
           const newPoints = tsne.Y.map((d, i) => ({
-            x: x(d[0]),
-            y: y(d[1]),
+            x: scaleLinear(
+              d[0],
+              [-scaleRange, scaleRange],
+              [margin.left, width - margin.right]
+            ),
+            y: scaleLinear(
+              d[1],
+              [-scaleRange, scaleRange],
+              [height - margin.bottom, margin.top]
+            ),
             key: data[i].key,
           }));
           setPoints(newPoints);
@@ -524,8 +551,16 @@ export function TSNE({
 
       // Initialize points
       const initialPoints = tsne.Y.map((d, i) => ({
-        x: x(d[0]),
-        y: y(d[1]),
+        x: scaleLinear(
+          d[0],
+          [-scaleRange, scaleRange],
+          [margin.left, width - margin.right]
+        ),
+        y: scaleLinear(
+          d[1],
+          [-scaleRange, scaleRange],
+          [height - margin.bottom, margin.top]
+        ),
         key: data[i].key,
       }));
       setPoints(initialPoints);
@@ -544,7 +579,10 @@ export function TSNE({
       console.error("Error in visualization:", err);
       setIsRunning(false);
     }
-  }, [tsne, isRunning, data, dimensions]);
+  }, [tsne, isRunning, data, dimensions, scaleRange]);
+
+  const margin = { top: 20, right: 20, bottom: 30, left: 40 };
+  const { width, height } = dimensions;
 
   return (
     <div className="w-full h-full p-4">
@@ -627,7 +665,18 @@ export function TSNE({
         ref={containerRef}
         className="relative w-full h-[600px] border rounded-lg overflow-hidden"
       >
-        <svg ref={svgRef} className="w-full h-full" />
+        <svg className="w-full h-full">
+          <Axis
+            type="x"
+            domain={[-scaleRange, scaleRange]}
+            range={[margin.left, width - margin.right]}
+          />
+          <Axis
+            type="y"
+            domain={[-scaleRange, scaleRange]}
+            range={[height - margin.bottom, margin.top]}
+          />
+        </svg>
         <div className="absolute inset-0">
           {points.map((point, i) => (
             <Point key={i} x={point.x} y={point.y} imageKey={point.key} />
