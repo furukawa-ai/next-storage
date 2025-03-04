@@ -334,16 +334,38 @@ interface PointProps {
 }
 
 function Point({ x, y, imageKey }: PointProps) {
+  const tooltipRef = useRef<HTMLDivElement>(null);
+
   return (
-    <div
-      className="absolute w-10 h-10 -translate-x-1/2 -translate-y-1/2 cursor-pointer hover:z-10 transition-transform hover:scale-110"
-      style={{ left: x, top: y }}
-    >
-      <ImagePreview
-        imageKey={imageKey}
-        className="w-full h-full rounded-full"
+    <>
+      <div
+        className="absolute w-10 h-10 -translate-x-1/2 -translate-y-1/2 cursor-pointer hover:z-10 transition-transform hover:scale-110"
+        style={{ left: x, top: y }}
+        onMouseEnter={(e) => {
+          if (tooltipRef.current) {
+            tooltipRef.current.style.opacity = "0.9";
+            tooltipRef.current.style.left = `${e.pageX + 10}px`;
+            tooltipRef.current.style.top = `${e.pageY - 28}px`;
+            tooltipRef.current.textContent = `Key: ${imageKey}`;
+          }
+        }}
+        onMouseLeave={() => {
+          if (tooltipRef.current) {
+            tooltipRef.current.style.opacity = "0";
+          }
+        }}
+      >
+        <ImagePreview
+          imageKey={imageKey}
+          className="w-full h-full rounded-full"
+        />
+      </div>
+      <div
+        ref={tooltipRef}
+        className="fixed bg-black text-white px-2 py-1 rounded text-sm pointer-events-none transition-opacity duration-200"
+        style={{ opacity: 0 }}
       />
-    </div>
+    </>
   );
 }
 
@@ -363,91 +385,170 @@ export function TSNE({
   );
   const [perplexity, setPerplexity] = useState(20);
   const [epsilon, setEpsilon] = useState(0.5);
+  const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
+  const [error, setError] = useState<string | null>(null);
+
+  // レスポンシブ対応
+  useEffect(() => {
+    const handleResize = () => {
+      if (containerRef.current) {
+        const { width, height } = containerRef.current.getBoundingClientRect();
+        setDimensions({ width, height });
+      }
+    };
+
+    window.addEventListener("resize", handleResize);
+    handleResize();
+
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   // Initialize t-SNE when data or parameters change
   useEffect(() => {
     if (!data || data.length === 0) return;
 
-    const tsneInstance = new tSNE({
-      perplexity,
-      dim: 2,
-      epsilon,
-    });
+    try {
+      const tsneInstance = new tSNE({
+        perplexity,
+        dim: 2,
+        epsilon,
+      });
 
-    // Extract embeddings from the data structure
-    const embeddings = data.map((item) => item.embedding);
-    tsneInstance.initDataRaw(embeddings);
-    setTsne(tsneInstance);
-    setIterations(0);
+      const embeddings = data.map((item) => item.embedding);
+      tsneInstance.initDataRaw(embeddings);
+      setTsne(tsneInstance);
+      setIterations(0);
+      setError(null);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to initialize t-SNE"
+      );
+      console.error("Error initializing t-SNE:", err);
+    }
   }, [data, perplexity, epsilon]);
 
   useEffect(() => {
     if (!tsne || !svgRef.current || !isRunning) return;
 
-    const svg = d3.select<SVGSVGElement, unknown>(svgRef.current);
-    const width = svg.node()?.getBoundingClientRect().width || 800;
-    const height = 600;
-    const margin = { top: 20, right: 20, bottom: 30, left: 40 };
+    try {
+      const svg = d3.select<SVGSVGElement, unknown>(svgRef.current);
+      const { width, height } = dimensions;
+      const margin = { top: 20, right: 20, bottom: 30, left: 40 };
 
-    const x = d3
-      .scaleLinear()
-      .domain([-50, 50])
-      .range([margin.left, width - margin.right]);
+      // 既存の要素をクリア
+      svg.selectAll("*").remove();
 
-    const y = d3
-      .scaleLinear()
-      .domain([-50, 50])
-      .range([height - margin.bottom, margin.top]);
+      // スケールの設定（データに基づく動的なスケール）
+      const x = d3
+        .scaleLinear()
+        .domain([-50, 50]) // 固定のドメインを使用
+        .range([margin.left, width - margin.right]);
 
-    const xAxis = d3.axisBottom(x);
-    const yAxis = d3.axisLeft(y);
+      const y = d3
+        .scaleLinear()
+        .domain([-50, 50]) // 固定のドメインを使用
+        .range([height - margin.bottom, margin.top]);
 
-    // Add axes
-    svg
-      .append("g")
-      .attr("transform", `translate(0,${height - margin.bottom})`)
-      .call(xAxis);
+      const xAxis = d3.axisBottom(x);
+      const yAxis = d3.axisLeft(y);
 
-    svg
-      .append("g")
-      .attr("transform", `translate(${margin.left},0)`)
-      .call(yAxis);
+      // ズーム機能の追加
+      const zoom = d3
+        .zoom<SVGSVGElement, unknown>()
+        .scaleExtent([0.1, 5]) // ズームの範囲を制限
+        .translateExtent([
+          [0, 0],
+          [width, height],
+        ]) // パンの範囲を制限
+        .on("zoom", (event) => {
+          const { transform } = event;
+          svg.selectAll("g").attr("transform", transform);
+        });
 
-    const animate = () => {
-      if (!isRunning) return;
+      // 初期のズーム設定
+      svg.call(
+        zoom.transform,
+        d3.zoomIdentity.translate(width / 2, height / 2).scale(0.8)
+      ); // 初期スケールを0.8に設定
 
-      const cost = tsne.step();
-      setIterations((prev) => prev + 1);
+      svg.call(zoom);
 
-      // Update points positions
-      const newPoints = tsne.Y.map((d, i) => ({
+      // 軸の追加
+      svg
+        .append("g")
+        .attr("transform", `translate(0,${height - margin.bottom})`)
+        .call(xAxis);
+
+      svg
+        .append("g")
+        .attr("transform", `translate(${margin.left},0)`)
+        .call(yAxis);
+
+      // 背景の追加
+      svg
+        .append("rect")
+        .attr("width", width)
+        .attr("height", height)
+        .attr("fill", "white")
+        .attr("pointer-events", "all");
+
+      // バッチ更新の実装
+      const BATCH_SIZE = 5;
+      let frameCount = 0;
+
+      const animate = () => {
+        if (!isRunning) return;
+
+        try {
+          // 複数ステップをバッチ処理
+          for (let i = 0; i < BATCH_SIZE; i++) {
+            const cost = tsne.step();
+            frameCount++;
+          }
+
+          setIterations(frameCount);
+
+          // 座標の更新をバッチで行う
+          const newPoints = tsne.Y.map((d, i) => ({
+            x: x(d[0]),
+            y: y(d[1]),
+            key: data[i].key,
+          }));
+          setPoints(newPoints);
+
+          animationFrameRef.current = requestAnimationFrame(animate);
+        } catch (err) {
+          setError(
+            err instanceof Error ? err.message : "Error during animation"
+          );
+          console.error("Error during animation:", err);
+          setIsRunning(false);
+        }
+      };
+
+      // Initialize points
+      const initialPoints = tsne.Y.map((d, i) => ({
         x: x(d[0]),
         y: y(d[1]),
         key: data[i].key,
       }));
-      setPoints(newPoints);
+      setPoints(initialPoints);
 
+      // Start animation
       animationFrameRef.current = requestAnimationFrame(animate);
-    };
 
-    // Initialize points
-    const initialPoints = tsne.Y.map((d, i) => ({
-      x: x(d[0]),
-      y: y(d[1]),
-      key: data[i].key,
-    }));
-    setPoints(initialPoints);
-
-    // Start animation
-    animationFrameRef.current = requestAnimationFrame(animate);
-
-    // Cleanup
-    return () => {
-      if (animationFrameRef.current) {
-        cancelAnimationFrame(animationFrameRef.current);
-      }
-    };
-  }, [tsne, isRunning, data]);
+      // Cleanup
+      return () => {
+        if (animationFrameRef.current) {
+          cancelAnimationFrame(animationFrameRef.current);
+        }
+      };
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Error in visualization");
+      console.error("Error in visualization:", err);
+      setIsRunning(false);
+    }
+  }, [tsne, isRunning, data, dimensions]);
 
   return (
     <div className="w-full h-full p-4">
@@ -504,10 +605,16 @@ export function TSNE({
             </span>
           </div>
         </div>
+        {error && (
+          <div className="text-red-500 text-sm mt-2">Error: {error}</div>
+        )}
       </div>
-      <div className="relative w-full h-[600px] border rounded-lg overflow-hidden">
+      <div
+        ref={containerRef}
+        className="relative w-full h-[600px] border rounded-lg overflow-hidden"
+      >
         <svg ref={svgRef} className="w-full h-full" />
-        <div ref={containerRef} className="absolute inset-0">
+        <div className="absolute inset-0">
           {points.map((point, i) => (
             <Point key={i} x={point.x} y={point.y} imageKey={point.key} />
           ))}
