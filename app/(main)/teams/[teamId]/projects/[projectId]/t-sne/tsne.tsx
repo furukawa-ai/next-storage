@@ -4,16 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { ImagePreview } from "@/components/image-preview";
 import { TSNE } from "./tsne-algorithm";
 
-interface PointProps {
-  x: number;
-  y: number;
-  imageKey: string;
-}
-
-function Point({ x, y, imageKey }: PointProps) {
+function Point({ x, y, imageKey }: { x: number; y: number; imageKey: string }) {
   return (
     <div
-      className="absolute w-10 h-10 -translate-x-1/2 -translate-y-1/2 cursor-pointer hover:z-10 transition-transform hover:scale-110"
+      className="absolute w-10 h-10 -translate-x-1/2 -translate-y-1/2 cursor-pointer hover:z-10 transition-all hover:scale-110 hover:opacity-30"
       style={{ left: x, top: y }}
     >
       <ImagePreview
@@ -42,15 +36,17 @@ function generateTicks(min: number, max: number, count: number): number[] {
   return Array.from({ length: count }, (_, i) => min + step * i);
 }
 
-// 軸コンポーネント
-interface AxisProps {
+function Axis({
+  type,
+  domain,
+  range,
+  ticks = 5,
+}: {
   type: "x" | "y";
   domain: [number, number];
   range: [number, number];
   ticks?: number;
-}
-
-function Axis({ type, domain, range, ticks = 5 }: AxisProps) {
+}) {
   const tickValues = generateTicks(domain[0], domain[1], ticks);
   const isX = type === "x";
 
