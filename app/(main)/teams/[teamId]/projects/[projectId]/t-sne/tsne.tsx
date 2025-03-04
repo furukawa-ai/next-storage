@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import * as d3 from "d3";
 import { ImagePreview } from "@/components/image-preview";
-import { createPortal } from "react-dom";
 
 // Utility functions from the commented code
 const zeros = (n: number): Float64Array => {
@@ -274,7 +273,7 @@ interface PointProps {
 function Point({ x, y, imageKey }: PointProps) {
   return (
     <div
-      className="absolute w-10 h-10 -translate-x-1/2 -translate-y-1/2"
+      className="absolute w-10 h-10 -translate-x-1/2 -translate-y-1/2 cursor-pointer hover:z-10 transition-transform hover:scale-110"
       style={{ left: x, top: y }}
     >
       <ImagePreview
@@ -292,15 +291,17 @@ export function TSNE({
 }) {
   const svgRef = useRef<SVGSVGElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const animationFrameRef = useRef<number | undefined>(undefined);
   const [tsne, setTsne] = useState<tSNE | null>(null);
   const [iterations, setIterations] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
   const [points, setPoints] = useState<{ x: number; y: number; key: string }[]>(
     []
   );
-  const [perplexity, setPerplexity] = useState(30);
-  const [epsilon, setEpsilon] = useState(10);
+  const [perplexity, setPerplexity] = useState(20);
+  const [epsilon, setEpsilon] = useState(0.5);
 
+  // Initialize t-SNE when data or parameters change
   useEffect(() => {
     if (!data || data.length === 0) return;
 
@@ -320,7 +321,7 @@ export function TSNE({
   useEffect(() => {
     if (!tsne || !svgRef.current || !isRunning) return;
 
-    const svg = d3.select(svgRef.current);
+    const svg = d3.select<SVGSVGElement, unknown>(svgRef.current);
     const width = svg.node()?.getBoundingClientRect().width || 800;
     const height = 600;
     const margin = { top: 20, right: 20, bottom: 30, left: 40 };
@@ -338,8 +339,7 @@ export function TSNE({
     const xAxis = d3.axisBottom(x);
     const yAxis = d3.axisLeft(y);
 
-    svg.selectAll("*").remove();
-
+    // Add axes
     svg
       .append("g")
       .attr("transform", `translate(0,${height - margin.bottom})`)
@@ -364,7 +364,7 @@ export function TSNE({
       }));
       setPoints(newPoints);
 
-      requestAnimationFrame(animate);
+      animationFrameRef.current = requestAnimationFrame(animate);
     };
 
     // Initialize points
@@ -375,7 +375,15 @@ export function TSNE({
     }));
     setPoints(initialPoints);
 
-    animate();
+    // Start animation
+    animationFrameRef.current = requestAnimationFrame(animate);
+
+    // Cleanup
+    return () => {
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current);
+      }
+    };
   }, [tsne, isRunning, data]);
 
   return (
@@ -387,12 +395,14 @@ export function TSNE({
             <span className="text-sm text-gray-500">
               Iterations: {iterations}
             </span>
-            <button
-              onClick={() => setIsRunning(!isRunning)}
-              className="px-4 py-2 bg-orange-500 text-white rounded-md hover:bg-orange-600 transition-colors"
-            >
-              {isRunning ? "Pause" : "Start"}
-            </button>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setIsRunning(!isRunning)}
+                className="px-4 py-2 bg-orange-500 text-white rounded-md hover:bg-orange-600 transition-colors"
+              >
+                {isRunning ? "Pause" : "Start"}
+              </button>
+            </div>
           </div>
         </div>
         <div className="flex items-center gap-6">
@@ -405,6 +415,7 @@ export function TSNE({
               type="range"
               min="5"
               max="50"
+              step="1"
               value={perplexity}
               onChange={(e) => setPerplexity(Number(e.target.value))}
               className="w-32"
@@ -418,22 +429,22 @@ export function TSNE({
             <input
               id="epsilon"
               type="range"
-              min="1"
-              max="20"
+              min="0.1"
+              max="1"
+              step="0.1"
               value={epsilon}
               onChange={(e) => setEpsilon(Number(e.target.value))}
               className="w-32"
             />
-            <span className="text-sm text-gray-500 w-8">{epsilon}</span>
+            <span className="text-sm text-gray-500 w-8">
+              {epsilon.toFixed(1)}
+            </span>
           </div>
         </div>
       </div>
       <div className="relative w-full h-[600px] border rounded-lg overflow-hidden">
         <svg ref={svgRef} className="w-full h-full" />
-        <div
-          ref={containerRef}
-          className="absolute inset-0 pointer-events-none"
-        >
+        <div ref={containerRef} className="absolute inset-0">
           {points.map((point, i) => (
             <Point key={i} x={point.x} y={point.y} imageKey={point.key} />
           ))}
