@@ -55,7 +55,7 @@ export function TSNEVisualization({
   const handleWheel = (e: React.WheelEvent) => {
     e.preventDefault();
     const delta = e.deltaY;
-    const scaleFactor = delta > 0 ? 0.9 : 1.1;
+    const scaleFactor = delta > 0 ? 0.98 : 1.02;
     const newScale = Math.max(0.1, Math.min(5, transform.scale * scaleFactor));
 
     // Calculate cursor position relative to the container
@@ -282,12 +282,17 @@ export function TSNEVisualization({
         <div
           className="absolute inset-0"
           style={{
-            transform: `translate(${transform.x}px, ${transform.y}px) scale(${transform.scale})`,
+            transform: `translate(${transform.x}px, ${transform.y}px)`,
             transformOrigin: "0 0",
           }}
         >
           {points.map((point, i) => (
-            <Point key={i} x={point.x} y={point.y} imageKey={point.key} />
+            <Point
+              key={i}
+              x={point.x * transform.scale}
+              y={point.y * transform.scale}
+              imageKey={point.key}
+            />
           ))}
         </div>
       </div>
