@@ -62,6 +62,7 @@ export const images = pgTable(
     projectId: integer("project_id")
       .notNull()
       .references(() => projects.id),
+    labelId: integer("label_id").references(() => labels.id),
     name: varchar("name", { length: 100 }).notNull(),
     key: text("key").notNull(),
     size: integer("size"),
@@ -137,6 +138,10 @@ export const imagesRelations = relations(images, ({ one }) => ({
     fields: [images.projectId],
     references: [projects.id],
   }),
+  label: one(labels, {
+    fields: [images.labelId],
+    references: [labels.id],
+  }),
 }));
 
 export const usersRelations = relations(users, ({ many }) => ({
@@ -177,11 +182,12 @@ export const activityLogsRelations = relations(activityLogs, ({ one }) => ({
   }),
 }));
 
-export const labelsRelations = relations(labels, ({ one }) => ({
+export const labelsRelations = relations(labels, ({ one, many }) => ({
   project: one(projects, {
     fields: [labels.projectId],
     references: [projects.id],
   }),
+  images: many(images),
 }));
 
 export type User = typeof users.$inferSelect;

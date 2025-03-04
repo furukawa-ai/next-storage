@@ -48,9 +48,11 @@ erDiagram
         timestamp deletedAt
     }
 
+    images ||--o| labels : has
     images {
         int id PK
         int projectId FK
+        int labelId FK
         string name
         string key
         int size
@@ -66,6 +68,9 @@ erDiagram
         int projectId FK
         string name
         string color
+        timestamp createdAt
+        timestamp updatedAt
+        timestamp deletedAt
     }
 
     teamMembers {
