@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/card";
 import { Users } from "lucide-react";
 import { CreateTeamDialog } from "./create-team-dialog";
+import { PageShell } from "@/components/page-shell";
 
 export default async function TeamsPage() {
   // Get the current user session
@@ -27,9 +28,9 @@ export default async function TeamsPage() {
   const teams = await getAllTeams(session.user.id);
 
   return (
-    <div className="p-4 flex-1 space-y-4">
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold text-gray-900">Your Teams</h1>
+    <PageShell>
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">Teams</h1>
         <CreateTeamDialog />
       </div>
 
@@ -88,6 +89,6 @@ export default async function TeamsPage() {
           </Card>
         )}
       </div>
-    </div>
+    </PageShell>
   );
 }
