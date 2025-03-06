@@ -1,16 +1,24 @@
 import { getLabelsForProject } from "@/lib/db/queries/labels";
+import { DataTable } from "@/components/data-table";
+import { columns } from "./columns";
+import { PageShell } from "@/components/page-shell";
+import { UpsertLabelDialog } from "./upsert-label-dialog";
 
 export default async function LabelsPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ teamId: string; projectId: string }>;
-  searchParams: Promise<{ query?: string }>;
 }) {
-  const { teamId, projectId } = await params;
-  const { query } = await searchParams;
-
+  const { projectId } = await params;
   const labels = await getLabelsForProject(parseInt(projectId));
 
-  return <div>{/* TODO: Create labels table */}</div>;
+  return (
+    <PageShell>
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">Labels</h1>
+        <UpsertLabelDialog mode="create" />
+      </div>
+      <DataTable columns={columns} data={labels} />
+    </PageShell>
+  );
 }
