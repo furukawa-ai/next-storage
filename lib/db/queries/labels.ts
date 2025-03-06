@@ -1,6 +1,6 @@
 import { desc, eq } from "drizzle-orm";
 import { db } from "../drizzle";
-import { labels } from "../schema";
+import { labels, NewLabel } from "../schema";
 
 export async function getLabelsForProject(projectId: number) {
   return db
@@ -18,38 +18,19 @@ export async function getLabelById(labelId: number) {
     .then((res) => res[0] || null);
 }
 
-export async function createLabel(
-  projectId: number,
-  labelData: {
-    name: string;
-    color: string;
-  }
-) {
+export async function upsertLabel(data: NewLabel) {
   return db
     .insert(labels)
-    .values({
-      projectId,
-      ...labelData,
-    })
+    .values(data)
+    .onConflictDoUpdate({ target: [labels.id], set: data })
     .returning()
     .then((res) => res[0]);
 }
 
-export async function updateLabel(
-  labelId: number,
-  labelData: {
-    name?: string;
-    color?: string;
-  }
-) {
+export async function deleteLabel(id: number) {
   return db
-    .update(labels)
-    .set({ ...labelData })
-    .where(eq(labels.id, labelId))
+    .delete(labels)
+    .where(eq(labels.id, id))
     .returning()
     .then((res) => res[0]);
-}
-
-export async function deleteLabel(labelId: number) {
-  return db.delete(labels).where(eq(labels.id, labelId));
 }
