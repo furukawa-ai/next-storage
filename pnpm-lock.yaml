@@ -149,6 +149,9 @@ importers:
       drizzle-orm:
         specifier: ^0.39.1
         version: 0.39.1(@types/react@19.0.8)(postgres@3.4.5)(react@19.0.0)
+      drizzle-zod:
+        specifier: ^0.7.0
+        version: 0.7.0(drizzle-orm@0.39.1(@types/react@19.0.8)(postgres@3.4.5)(react@19.0.0))(zod@3.24.1)
       embla-carousel-react:
         specifier: ^8.5.2
         version: 8.5.2(react@19.0.0)
@@ -2598,6 +2601,12 @@ packages:
         optional: true
       sqlite3:
         optional: true
+
+  drizzle-zod@0.7.0:
+    resolution: {integrity: sha512-xgCRYYVEzRkeXTS33GSMgoowe3vKsMNBjSI+cwG1oLQVEhAWWbqtb/AAMlm7tkmV4fG/uJjEmWzdzlEmTgWOoQ==}
+    peerDependencies:
+      drizzle-orm: '>=0.36.0'
+      zod: '>=3.0.0'
 
   dunder-proto@1.0.1:
     resolution: {integrity: sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A==}
@@ -6011,6 +6020,11 @@ snapshots:
       '@types/react': 19.0.8
       postgres: 3.4.5
       react: 19.0.0
+
+  drizzle-zod@0.7.0(drizzle-orm@0.39.1(@types/react@19.0.8)(postgres@3.4.5)(react@19.0.0))(zod@3.24.1):
+    dependencies:
+      drizzle-orm: 0.39.1(@types/react@19.0.8)(postgres@3.4.5)(react@19.0.0)
+      zod: 3.24.1
 
   dunder-proto@1.0.1:
     dependencies:
