@@ -1,12 +1,12 @@
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { db } from "../drizzle";
-import { images } from "../schema";
+import { images, type NewImageType } from "../schema";
 
 export async function getImagesForProject(projectId: number) {
   return db
     .select()
     .from(images)
-    .where(and(eq(images.projectId, projectId), isNull(images.deletedAt)))
+    .where(eq(images.projectId, projectId))
     .orderBy(desc(images.createdAt));
 }
 
@@ -14,57 +14,31 @@ export async function getImageById(imageId: number) {
   return db
     .select()
     .from(images)
-    .where(and(eq(images.id, imageId), isNull(images.deletedAt)))
+    .where(eq(images.id, imageId))
     .then((res) => res[0] || null);
 }
 
-export async function createImage(
-  projectId: number,
-  imageData: {
-    name: string;
-    key: string;
-    size?: number;
-    mimeType?: string;
-    embedding?: number[];
-  }
-) {
+export async function createImage(data: NewImageType) {
   return db
     .insert(images)
-    .values({
-      projectId,
-      ...imageData,
-    })
+    .values(data)
     .returning()
     .then((res) => res[0]);
 }
 
-export async function updateImage(
-  imageId: number,
-  imageData: {
-    name?: string;
-    key?: string;
-    size?: number;
-    mimeType?: string;
-  }
-) {
+export async function deleteImage(id: number) {
   return db
-    .update(images)
-    .set({
-      ...imageData,
-      updatedAt: new Date(),
-    })
-    .where(and(eq(images.id, imageId), isNull(images.deletedAt)))
+    .delete(images)
+    .where(eq(images.id, id))
     .returning()
     .then((res) => res[0]);
 }
 
-export async function deleteImage(imageId: number) {
+export async function updateImage(id: number, data: Partial<NewImageType>) {
   return db
     .update(images)
-    .set({
-      deletedAt: new Date(),
-    })
-    .where(eq(images.id, imageId))
+    .set(data)
+    .where(eq(images.id, id))
     .returning()
     .then((res) => res[0]);
 }
