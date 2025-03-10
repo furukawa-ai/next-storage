@@ -56,6 +56,8 @@ erDiagram
         string name
         string key
         int size
+        int width
+        int height
         string mimeType
         vector embedding
         timestamp createdAt

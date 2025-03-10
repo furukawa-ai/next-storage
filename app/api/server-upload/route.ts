@@ -2,6 +2,7 @@ import { createImage } from "@/lib/db/queries/images";
 import { getUser } from "@/lib/db/queries/users";
 import { generateEmbeddingFromBuffer } from "@/lib/embed";
 import { saveFileToS3 } from "@/lib/s3";
+import sizeOf from "image-size";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(request: NextRequest) {
@@ -43,6 +44,7 @@ export async function POST(request: NextRequest) {
 
       // Convert File to Buffer
       const buffer = Buffer.from(await file.arrayBuffer());
+      const { width, height } = sizeOf(buffer);
 
       // Save file to S3
       const { key } = await saveFileToS3(file.name, buffer, file.type);
@@ -50,11 +52,14 @@ export async function POST(request: NextRequest) {
       const embedding = await generateEmbeddingFromBuffer(buffer);
 
       // Save image information to database
-      const imageRecord = await createImage(Number(projectId), {
+      const imageRecord = await createImage({
+        projectId: Number(projectId),
         name: file.name,
         key,
         size: buffer.length,
         mimeType: file.type,
+        width,
+        height,
         embedding,
       });
 

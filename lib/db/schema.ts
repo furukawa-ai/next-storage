@@ -66,6 +66,8 @@ export const images = pgTable(
     name: varchar("name", { length: 100 }).notNull(),
     key: text("key").notNull(),
     size: integer("size"),
+    width: integer("width").notNull(),
+    height: integer("height").notNull(),
     mimeType: varchar("mime_type", { length: 100 }),
     embedding: vector("embedding", { dimensions: 1024 }),
     createdAt: timestamp("created_at").notNull().defaultNow(),
@@ -196,8 +198,8 @@ export type Team = typeof teams.$inferSelect;
 export type NewTeam = typeof teams.$inferInsert;
 export type Project = typeof projects.$inferSelect;
 export type NewProject = typeof projects.$inferInsert;
-export type ImageStorage = typeof images.$inferSelect;
-export type NewImageStorage = typeof images.$inferInsert;
+export type ImageType = typeof images.$inferSelect;
+export type NewImageType = typeof images.$inferInsert;
 export type TeamMember = typeof teamMembers.$inferSelect;
 export type NewTeamMember = typeof teamMembers.$inferInsert;
 export type ActivityLog = typeof activityLogs.$inferSelect;
