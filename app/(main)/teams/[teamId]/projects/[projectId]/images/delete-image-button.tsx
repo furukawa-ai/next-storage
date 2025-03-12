@@ -15,8 +15,8 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
-import { deleteImages } from "./actions";
 import { Button } from "@/components/ui/button";
+import { deleteImages } from "@/hooks/actions";
 
 export function DeleteImageButton({
   imageId,
