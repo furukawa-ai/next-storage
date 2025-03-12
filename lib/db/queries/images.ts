@@ -1,3 +1,4 @@
+import { deleteFileFromS3 } from "@/lib/s3";
 import { desc, eq } from "drizzle-orm";
 import { db } from "../drizzle";
 import { images, type NewImageType } from "../schema";
@@ -27,11 +28,13 @@ export async function createImage(data: NewImageType) {
 }
 
 export async function deleteImage(id: number) {
-  return db
+  const deletedImage = await db
     .delete(images)
     .where(eq(images.id, id))
     .returning()
     .then((res) => res[0]);
+  await deleteFileFromS3(deletedImage.key);
+  return deletedImage;
 }
 
 export async function updateImage(id: number, data: Partial<NewImageType>) {
