@@ -5,6 +5,7 @@ import { getAllTeams } from "@/lib/db/queries/teams";
 import { getAllProjects } from "@/lib/db/queries/projects";
 import AppSidebar from "./app-sidebar";
 import { SidebarProvider } from "@/components/ui/sidebar";
+import { ImgCardProvider } from "@/hooks/image-card-context";
 
 export default async function Layout({
   children,
@@ -20,10 +21,12 @@ export default async function Layout({
   return (
     <section className="flex flex-col min-h-screen">
       <Header teams={teams} projects={projects} />
-      <SidebarProvider className="min-h-[calc(100vh-3rem)]">
-        <AppSidebar teams={teams} />
-        {children}
-      </SidebarProvider>
+      <ImgCardProvider>
+        <SidebarProvider className="min-h-[calc(100vh-3rem)]">
+          <AppSidebar teams={teams} />
+          {children}
+        </SidebarProvider>
+      </ImgCardProvider>
     </section>
   );
 }
