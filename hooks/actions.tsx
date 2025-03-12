@@ -4,7 +4,7 @@ import { getUser } from "@/lib/db/queries/users";
 import { deleteImage, updateImage } from "@/lib/db/queries/images";
 import { revalidatePath } from "next/cache";
 
-export async function upsertImages(ids: number[], labelId: number) {
+export async function labelImages(ids: number[], labelId: number) {
   const user = await getUser();
   if (!user) throw new Error("Unauthorized");
 

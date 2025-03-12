@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useState, ReactNode } from "react";
-import { deleteImages, upsertImages } from "@/hooks/actions";
+import { deleteImages, labelImages } from "@/hooks/actions";
 
 export interface ImgCardContextType {
   selectedImageCards: number[];
@@ -36,7 +36,7 @@ export const ImgCardProvider = ({ children }: { children: ReactNode }) => {
 
   async function upsertLabelToSelectedImages(id: string) {
     const labelId = parseInt(id);
-    await upsertImages(selectedImageCards, labelId);
+    await labelImages(selectedImageCards, labelId);
     setSelectedImageCards([]);
   }
 
