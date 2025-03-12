@@ -64,8 +64,7 @@ async function findSimilarImages(embedding: number[], projectId: number) {
 
   return db
     .select({
-      id: images.id,
-      key: images.key,
+      image: images,
       similarity,
     })
     .from(images)
@@ -73,7 +72,8 @@ async function findSimilarImages(embedding: number[], projectId: number) {
       and(eq(images.projectId, projectId), gt(similarity, SIMILARITY_THRESHOLD))
     )
     .orderBy(desc(similarity))
-    .limit(RESULTS_LIMIT);
+    .limit(RESULTS_LIMIT)
+    .then((res) => res.map((r) => ({ ...r.image, similarity: r.similarity })));
 }
 
 /**
@@ -97,3 +97,7 @@ export async function findSimilarImagesFromTextQuery(
   const embedding = await generateEmbeddingFromText(query);
   return findSimilarImages(embedding, projectId);
 }
+
+export type SearchResults = Awaited<
+  ReturnType<typeof findSimilarImagesFromTextQuery>
+>;

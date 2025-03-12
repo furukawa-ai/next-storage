@@ -15,7 +15,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
-import { deleteProjectImage } from "./actions";
+import { deleteImages } from "./actions";
 import { Button } from "@/components/ui/button";
 
 export function DeleteImageButton({
@@ -33,7 +33,7 @@ export function DeleteImageButton({
   const handleDelete = async () => {
     setIsDeleting(true);
     try {
-      await deleteProjectImage(imageId, projectId, teamId);
+      await deleteImages([parseInt(imageId)], projectId, teamId);
       toast.success("Image deleted successfully");
       router.refresh();
     } catch (error) {
@@ -47,35 +47,36 @@ export function DeleteImageButton({
   };
 
   return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button
-          size="icon"
-          variant="ghost"
-          className=" hover:text-destructive"
-          disabled={isDeleting}
-        >
-          <Trash2 className="h-4 w-4" />
-        </Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Delete Image</AlertDialogTitle>
-          <AlertDialogDescription>
-            Are you sure you want to delete this image? This action cannot be
-            undone.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction
-            onClick={handleDelete}
-            className="bg-red-500 hover:bg-red-600"
-          >
-            {isDeleting ? "Deleting..." : "Delete"}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    // <AlertDialog>
+    //   <AlertDialogTrigger asChild>
+    <Button
+      size="icon"
+      variant="ghost"
+      className=" hover:text-destructive"
+      disabled={isDeleting}
+      onClick={handleDelete}
+    >
+      <Trash2 className="h-4 w-4" />
+    </Button>
+    //   </AlertDialogTrigger>
+    //   <AlertDialogContent>
+    //     <AlertDialogHeader>
+    //       <AlertDialogTitle>Delete Image</AlertDialogTitle>
+    //       <AlertDialogDescription>
+    //         Are you sure you want to delete this image? This action cannot be
+    //         undone.
+    //       </AlertDialogDescription>
+    //     </AlertDialogHeader>
+    //     <AlertDialogFooter>
+    //       <AlertDialogCancel>Cancel</AlertDialogCancel>
+    //       <AlertDialogAction
+    //         onClick={handleDelete}
+    //         className="bg-red-500 hover:bg-red-600"
+    //       >
+    //         {isDeleting ? "Deleting..." : "Delete"}
+    //       </AlertDialogAction>
+    //     </AlertDialogFooter>
+    //   </AlertDialogContent>
+    // </AlertDialog>
   );
 }
