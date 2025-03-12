@@ -1,17 +1,13 @@
 import { getImagesForProject } from "@/lib/db/queries/images";
 import { getProjectById } from "@/lib/db/queries/projects";
 import { ImageUploader } from "./image-uploader";
-import { ImageStorage } from "@/lib/db/schema";
+import { type ImageType } from "@/lib/db/schema";
 import { SearchForm } from "./search-form";
 import { searchImagesWithText } from "./actions";
 import { ImageCard } from "./image-card";
 import { notFound } from "next/navigation";
-
-export type SearchResult = {
-  id: number;
-  key: string;
-  similarity: number;
-};
+import { type SearchResults } from "@/lib/embed";
+import { PageMenu } from "./page-menu";
 
 export default async function ImagesPage({
   params,
@@ -25,7 +21,7 @@ export default async function ImagesPage({
   const project = await getProjectById(parseInt(projectId));
   if (!project) notFound();
 
-  let images: (ImageStorage | SearchResult)[] = [];
+  let images: ImageType[] | SearchResults = [];
   if (query) {
     images = await searchImagesWithText(query, projectId);
   } else {
@@ -47,11 +43,14 @@ export default async function ImagesPage({
         </h2>
       ) : (
         <div className="space-y-4">
-          <h2 className="text-xl font-semibold">
-            {query
-              ? `Search Results for "${query}" (${images.length})`
-              : `Project Images (${images.length})`}
-          </h2>
+          <div className="flex justify-between items-center">
+            <h2 className="text-xl font-semibold">
+              {query
+                ? `Search Results for "${query}" (${images.length})`
+                : `Project Images (${images.length})`}
+            </h2>
+            <PageMenu projectId={projectId} teamId={teamId} />
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-0.5">
             {images.map((image) => (
               <ImageCard
