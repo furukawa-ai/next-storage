@@ -7,11 +7,7 @@ export interface ImgCardContextType {
   selectedImageCards: number[];
   handleClickImageCard: (id: number) => void;
   deleteSelectedImages: (projectId: string, teamId: string) => Promise<void>;
-  upsertLabelToSelectedImages: (
-    id: string,
-    projectId: string,
-    teamId: string
-  ) => void;
+  upsertLabelToSelectedImages: (id: string) => Promise<void>;
 }
 
 export const ImgCardContext = createContext<ImgCardContextType | null>(null);
