@@ -1,4 +1,3 @@
-import { createImage, deleteImage } from "@/lib/db/queries/images";
 import {
   DeleteObjectCommand,
   GetObjectCommand,
@@ -107,50 +106,6 @@ export function extractKeyFromUrl(url: string): string {
   } catch (error) {
     console.error("Error extracting key from URL:", error);
     return url;
-  }
-}
-
-/**
- * Upload a file to S3 and store its metadata in the database
- */
-export async function uploadAndStoreImage(
-  projectId: number,
-  fileName: string,
-  contentType: string,
-  fileSize: number
-) {
-  try {
-    const { signedUrl, key } = await generateUploadUrl(fileName, contentType);
-
-    const image = await createImage(projectId, {
-      name: fileName,
-      key,
-      size: fileSize,
-      mimeType: contentType,
-    });
-
-    return { image, uploadUrl: signedUrl };
-  } catch (error) {
-    console.error("Error uploading and storing image:", error);
-    throw new Error("Failed to upload and store image");
-  }
-}
-
-/**
- * Delete an image from S3 and update the database
- */
-export async function deleteImageWithFile(imageId: number, key: string) {
-  try {
-    // Delete the file from S3
-    await deleteFileFromS3(key);
-
-    // Update the database
-    await deleteImage(imageId);
-
-    return true;
-  } catch (error) {
-    console.error("Error deleting image with file:", error);
-    throw new Error("Failed to delete image with file");
   }
 }
 
