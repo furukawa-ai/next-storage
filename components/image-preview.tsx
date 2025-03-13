@@ -15,10 +15,15 @@ export function ImagePreview({
   className = "",
 }: {
   image: ImageType | SearchResults[number];
-  urlPromise: Promise<string>;
+  urlPromise: string | Promise<string>;
   className?: string;
 }) {
-  const url = use(urlPromise);
+  let url: string;
+  if (typeof urlPromise === "string") {
+    url = urlPromise;
+  } else {
+    url = use(urlPromise);
+  }
 
   const context = use(ImgCardContext);
   if (!context) throw new Error("ImagePreview must be used in ImgCardProvider");
