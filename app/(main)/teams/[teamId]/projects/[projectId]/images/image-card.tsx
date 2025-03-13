@@ -31,9 +31,7 @@ export function ImageCard({
         <span className="text-xs truncate">
           {"similarity" in image
             ? (image.similarity * 100).toFixed(1) + "% match"
-            : new Date(image.createdAt).toLocaleDateString() +
-              " " +
-              new Date(image.createdAt).toLocaleTimeString("ja-JP", {
+            : image.createdAt.toLocaleDateString("ja-JP", {
                 hour: "2-digit",
                 minute: "2-digit",
               })}

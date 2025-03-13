@@ -51,16 +51,13 @@ export default async function ImagesPage({
             </h2>
             <PageMenu projectId={projectId} teamId={teamId} />
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-0.5">
+          <div className="flex flex-wrap gap-0.5">
             {images.map((image) => (
               <ImageCard
                 key={image.id}
                 image={image}
                 teamId={teamId}
                 projectId={projectId}
-                similarity={
-                  query && "similarity" in image ? image.similarity : undefined
-                }
               />
             ))}
           </div>

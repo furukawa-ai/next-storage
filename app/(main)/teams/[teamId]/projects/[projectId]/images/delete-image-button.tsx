@@ -3,19 +3,7 @@
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import { deleteImages } from "@/hooks/actions";
 
 export function DeleteImageButton({
@@ -47,36 +35,12 @@ export function DeleteImageButton({
   };
 
   return (
-    // <AlertDialog>
-    //   <AlertDialogTrigger asChild>
-    <Button
-      size="icon"
-      variant="ghost"
-      className=" hover:text-destructive"
+    <button
+      className="hover:text-destructive cursor-pointer"
       disabled={isDeleting}
       onClick={handleDelete}
     >
-      <Trash2 className="h-4 w-4" />
-    </Button>
-    //   </AlertDialogTrigger>
-    //   <AlertDialogContent>
-    //     <AlertDialogHeader>
-    //       <AlertDialogTitle>Delete Image</AlertDialogTitle>
-    //       <AlertDialogDescription>
-    //         Are you sure you want to delete this image? This action cannot be
-    //         undone.
-    //       </AlertDialogDescription>
-    //     </AlertDialogHeader>
-    //     <AlertDialogFooter>
-    //       <AlertDialogCancel>Cancel</AlertDialogCancel>
-    //       <AlertDialogAction
-    //         onClick={handleDelete}
-    //         className="bg-red-500 hover:bg-red-600"
-    //       >
-    //         {isDeleting ? "Deleting..." : "Delete"}
-    //       </AlertDialogAction>
-    //     </AlertDialogFooter>
-    //   </AlertDialogContent>
-    // </AlertDialog>
+      <Trash2 className="h-3 w-3" />
+    </button>
   );
 }
