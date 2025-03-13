@@ -110,19 +110,6 @@ export function extractKeyFromUrl(url: string): string {
 }
 
 /**
- * Get a temporary download URL for an image
- */
-export async function getImageDownloadUrl(key: string, expiresIn = 3600) {
-  try {
-    // Generate a download URL
-    return await generateDownloadUrl(key, expiresIn);
-  } catch (error) {
-    console.error("Error getting image download URL:", error);
-    throw new Error("Failed to get image download URL");
-  }
-}
-
-/**
  * Save a file directly to S3 (for server-side uploads)
  */
 export async function saveFileToS3(

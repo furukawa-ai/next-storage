@@ -1,64 +1,51 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { use } from "react";
 import Image from "next/image";
-import { getPresignedUrlByFileNameAction } from "@/app/actions";
-import { Loader } from "@/components/loader";
+import { AspectRatio } from "@/components/ui/aspect-ratio";
+import { ImageType } from "@/lib/db/schema";
+import { Check } from "lucide-react";
+import { ImgCardContext } from "@/hooks/image-card-context";
+import { SearchResults } from "@/lib/embed";
+import { cn } from "@/lib/utils";
 
-interface ImagePreviewProps {
-  imageKey: string;
+export function ImagePreview({
+  image,
+  urlPromise,
+  className = "",
+}: {
+  image: ImageType | SearchResults[number];
+  urlPromise: Promise<string>;
   className?: string;
-}
+}) {
+  const url = use(urlPromise);
 
-export function ImagePreview({ imageKey, className = "" }: ImagePreviewProps) {
-  const [url, setUrl] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    let mounted = true;
-    const loadUrl = async () => {
-      try {
-        if (mounted) {
-          setUrl(await getPresignedUrlByFileNameAction(imageKey));
-          setLoading(false);
-        }
-      } catch (error) {
-        console.error("Failed to load presigned URL:", error);
-        if (mounted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    loadUrl();
-    return () => {
-      mounted = false;
-    };
-  }, [imageKey]);
-
-  if (loading) {
-    return (
-      <div
-        className={`flex items-center justify-center bg-muted rounded-md ${className}`}
-      >
-        <Loader />
-      </div>
-    );
-  }
-
-  if (!url) {
-    return (
-      <div
-        className={`flex items-center justify-center bg-muted rounded-md ${className}`}
-      >
-        <span className="text-sm text-muted-foreground">Failed to load</span>
-      </div>
-    );
-  }
+  const context = use(ImgCardContext);
+  if (!context) throw new Error("ImagePreview must be used in ImgCardProvider");
+  const { handleClickImageCard, selectedImageCards } = context;
 
   return (
-    <div className={`relative h-30 ${className}`}>
-      <Image src={url} alt="Image" fill className="object-fill" />
+    <div
+      className={cn(
+        "relative cursor-pointer overflow-hidden text-center outline-destructive outline-0 hover:outline-2",
+        className
+      )}
+      onClick={() => handleClickImageCard(image.id)}
+    >
+      <AspectRatio
+        ratio={image.width / image.height}
+        className="relative bg-muted"
+      >
+        <Image
+          src={url}
+          alt={`img-${image.id}`}
+          fill
+          className="object-cover"
+        />
+        {selectedImageCards.includes(image.id) && (
+          <Check className="absolute size-5 bg-destructive text-destructive-foreground" />
+        )}
+      </AspectRatio>
     </div>
   );
 }
