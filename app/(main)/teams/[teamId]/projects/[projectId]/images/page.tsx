@@ -8,6 +8,7 @@ import { ImageCard } from "./image-card";
 import { notFound } from "next/navigation";
 import { type SearchResults } from "@/lib/embed";
 import { PageMenu } from "./page-menu";
+import { getLabelsForProject } from "@/lib/db/queries/labels";
 
 export default async function ImagesPage({
   params,
@@ -27,6 +28,8 @@ export default async function ImagesPage({
   } else {
     images = await getImagesForProject(parseInt(projectId));
   }
+
+  const labels = await getLabelsForProject(parseInt(projectId));
 
   return (
     <div className="flex-1 p-2 space-y-4">
@@ -49,7 +52,7 @@ export default async function ImagesPage({
                 ? `Search Results for "${query}" (${images.length})`
                 : `Project Images (${images.length})`}
             </h2>
-            <PageMenu projectId={projectId} teamId={teamId} />
+            <PageMenu projectId={projectId} teamId={teamId} labels={labels} />
           </div>
           <div className="flex flex-wrap gap-0.5">
             {images.map((image) => (

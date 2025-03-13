@@ -12,13 +12,15 @@ import { ImgCardContext } from "@/hooks/image-card-context";
 import { Trash2, Loader2 } from "lucide-react";
 import { use, useState } from "react";
 import { toast } from "sonner";
-
+import { Label } from "@/lib/db/schema";
 export function PageMenu({
   projectId,
   teamId,
+  labels,
 }: {
   projectId: string;
   teamId: string;
+  labels: Label[];
 }) {
   const [isLoading, setIsLoading] = useState(false);
   const [labelId, setLabelId] = useState("");
@@ -54,9 +56,11 @@ export function PageMenu({
           <SelectValue placeholder="Select a label" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="1">Label 1</SelectItem>
-          <SelectItem value="2">Label 2</SelectItem>
-          <SelectItem value="3">Label 3</SelectItem>
+          {labels.map((label) => (
+            <SelectItem key={label.id} value={label.id.toString()}>
+              {label.name}
+            </SelectItem>
+          ))}
         </SelectContent>
       </Select>
       <Button
