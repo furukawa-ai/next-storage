@@ -3,22 +3,34 @@
 import { useEffect, useRef, useState } from "react";
 import { ImagePreview } from "@/components/image-preview";
 import { TSNE } from "./tsne-algorithm";
+import { ImageType } from "@/lib/db/schema";
+import { Slider } from "@/components/ui/slider";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { PageShell } from "@/components/page-shell";
 
-function Point({ x, y, imageKey }: { x: number; y: number; imageKey: string }) {
+function Point({
+  x,
+  y,
+  image,
+  url,
+}: {
+  x: number;
+  y: number;
+  image: ImageType;
+  url: string;
+}) {
   return (
     <div
       className="absolute w-10 h-10 -translate-x-1/2 -translate-y-1/2 cursor-pointer hover:z-10 transition-all hover:scale-110 hover:opacity-30"
       style={{ left: x, top: y }}
     >
-      <ImagePreview
-        imageKey={imageKey}
-        className="w-full h-full rounded-full"
-      />
+      <ImagePreview image={image} urlPromise={url} />
     </div>
   );
 }
 
-// スケーリング関数
+// scaling function
 function scaleLinear(
   value: number,
   domain: [number, number],
@@ -33,16 +45,16 @@ function scaleLinear(
 export function TSNEVisualization({
   data,
 }: {
-  data: { key: string; embedding: number[] }[];
+  data: { image: ImageType; url: string; embedding: number[] }[];
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const animationFrameRef = useRef<number | undefined>(undefined);
   const [tsne, setTsne] = useState<TSNE | null>(null);
   const [iterations, setIterations] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
-  const [points, setPoints] = useState<{ x: number; y: number; key: string }[]>(
-    []
-  );
+  const [points, setPoints] = useState<
+    { x: number; y: number; image: ImageType }[]
+  >([]);
   const [perplexity, setPerplexity] = useState(20);
   const [epsilon, setEpsilon] = useState(0.5);
   const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
@@ -51,7 +63,6 @@ export function TSNEVisualization({
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
 
-  // Handle zoom
   const handleWheel = (e: React.WheelEvent) => {
     e.preventDefault();
     const delta = e.deltaY;
@@ -75,8 +86,6 @@ export function TSNEVisualization({
       y: newY,
     });
   };
-
-  // Handle pan
   const handleMouseDown = (e: React.MouseEvent) => {
     setIsDragging(true);
     setDragStart({
@@ -84,27 +93,18 @@ export function TSNEVisualization({
       y: e.clientY - transform.y,
     });
   };
-
   const handleMouseMove = (e: React.MouseEvent) => {
     if (!isDragging) return;
-
     setTransform({
       ...transform,
       x: e.clientX - dragStart.x,
       y: e.clientY - dragStart.y,
     });
   };
+  const handleMouseUp = () => setIsDragging(false);
+  const handleMouseLeave = () => setIsDragging(false);
 
-  const handleMouseUp = () => {
-    setIsDragging(false);
-  };
-
-  // Handle mouse leave
-  const handleMouseLeave = () => {
-    setIsDragging(false);
-  };
-
-  // レスポンシブ対応
+  // for responsive
   useEffect(() => {
     const handleResize = () => {
       if (containerRef.current) {
@@ -150,7 +150,7 @@ export function TSNEVisualization({
       const margin = { top: 20, right: 20, bottom: 30, left: 40 };
       const { width, height } = dimensions;
 
-      // バッチ更新の実装
+      // batch update implementation
       const BATCH_SIZE = 5;
       let frameCount = 0;
 
@@ -158,7 +158,7 @@ export function TSNEVisualization({
         if (!isRunning) return;
 
         try {
-          // 複数ステップをバッチ処理
+          // batch processing multiple steps
           for (let i = 0; i < BATCH_SIZE; i++) {
             tsne.step();
             frameCount++;
@@ -166,11 +166,11 @@ export function TSNEVisualization({
 
           setIterations(frameCount);
 
-          // 座標の更新をバッチで行う
+          // update coordinates in batch
           const newPoints = tsne.Y.map((d, i) => ({
             x: scaleLinear(d[0], [-2, 2], [margin.left, width - margin.right]),
             y: scaleLinear(d[1], [-2, 2], [height - margin.bottom, margin.top]),
-            key: data[i].key,
+            image: data[i].image,
           }));
           setPoints(newPoints);
 
@@ -188,7 +188,7 @@ export function TSNEVisualization({
       const initialPoints = tsne.Y.map((d, i) => ({
         x: scaleLinear(d[0], [-2, 2], [margin.left, width - margin.right]),
         y: scaleLinear(d[1], [-2, 2], [height - margin.bottom, margin.top]),
-        key: data[i].key,
+        image: data[i].image,
       }));
       setPoints(initialPoints);
 
@@ -208,68 +208,51 @@ export function TSNEVisualization({
     }
   }, [tsne, isRunning, data, dimensions]);
 
-  const margin = { top: 20, right: 20, bottom: 30, left: 40 };
-  const { width, height } = dimensions;
-
   return (
-    <div className="w-full h-full p-4">
-      <div className="flex flex-col gap-4 mb-4">
+    <PageShell>
+      <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between">
           <h2 className="text-2xl font-bold">t-SNE Visualization</h2>
-          <div className="flex items-center gap-4">
-            <span className="text-sm text-gray-500">
-              Iterations: {iterations}
-            </span>
-            <div className="flex gap-2">
-              <button
-                onClick={() => setIsRunning(!isRunning)}
-                className="px-4 py-2 bg-orange-500 text-white rounded-md hover:bg-orange-600 transition-colors"
-              >
-                {isRunning ? "Pause" : "Start"}
-              </button>
-            </div>
-          </div>
         </div>
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-2">
-            <label htmlFor="perplexity" className="text-sm font-medium">
-              Perplexity:
-            </label>
-            <input
+            <Label htmlFor="perplexity">Perplexity:</Label>
+            <Slider
               id="perplexity"
-              type="range"
-              min="5"
-              max="50"
-              step="1"
-              value={perplexity}
-              onChange={(e) => setPerplexity(Number(e.target.value))}
+              min={5}
+              max={50}
+              step={1}
+              value={[perplexity]}
+              onValueChange={(value) => setPerplexity(value[0])}
               className="w-32"
             />
-            <span className="text-sm text-gray-500 w-8">{perplexity}</span>
+            <span className="text-sm text-gray-500">{perplexity}</span>
           </div>
           <div className="flex items-center gap-2">
-            <label htmlFor="epsilon" className="text-sm font-medium">
-              Epsilon:
-            </label>
-            <input
+            <Label htmlFor="epsilon">Epsilon:</Label>
+            <Slider
               id="epsilon"
-              type="range"
-              min="0.1"
-              max="1"
-              step="0.1"
-              value={epsilon}
-              onChange={(e) => setEpsilon(Number(e.target.value))}
+              min={0.1}
+              max={1}
+              step={0.1}
+              value={[epsilon]}
+              onValueChange={(value) => setEpsilon(value[0])}
               className="w-32"
             />
-            <span className="text-sm text-gray-500 w-8">
-              {epsilon.toFixed(1)}
-            </span>
+            <span className="text-sm text-gray-500">{epsilon}</span>
+          </div>
+          <div className="flex items-center gap-2 ml-auto">
+            <Label>Iterations: {iterations}</Label>
+            <Button onClick={() => setIsRunning(!isRunning)}>
+              {isRunning ? "Pause" : "Start"}
+            </Button>
           </div>
         </div>
         {error && (
           <div className="text-red-500 text-sm mt-2">Error: {error}</div>
         )}
       </div>
+
       <div
         ref={containerRef}
         className="relative w-full h-[600px] border rounded-lg overflow-hidden"
@@ -291,11 +274,12 @@ export function TSNEVisualization({
               key={i}
               x={point.x * transform.scale}
               y={point.y * transform.scale}
-              imageKey={point.key}
+              image={point.image}
+              url={data[i].url}
             />
           ))}
         </div>
       </div>
-    </div>
+    </PageShell>
   );
 }
