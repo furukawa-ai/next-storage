@@ -30,6 +30,11 @@ export function AnomalyDetectionClient({ project, data }: ClientProps) {
     setResults(lofResults);
   };
 
+  // Sort indices by LOF scores in descending order
+  const sortIndicesByScore = (indices: number[], scores: number[]) => {
+    return [...indices].sort((a, b) => scores[b] - scores[a]);
+  };
+
   return (
     <PageShell>
       <div className="space-y-8">
@@ -105,7 +110,10 @@ export function AnomalyDetectionClient({ project, data }: ClientProps) {
                       Outlier Images ({results.outliers.length})
                     </h3>
                     <div className="flex flex-wrap gap-2">
-                      {results.outliers.map((outlierIndex) => {
+                      {sortIndicesByScore(
+                        results.outliers,
+                        results.lofScores
+                      ).map((outlierIndex) => {
                         const item = data[outlierIndex];
                         const score = results.lofScores[outlierIndex];
                         return (
@@ -132,7 +140,10 @@ export function AnomalyDetectionClient({ project, data }: ClientProps) {
                       Normal Images ({results.inliers.length})
                     </h3>
                     <div className="flex flex-wrap gap-2">
-                      {results.inliers.map((inlierIndex) => {
+                      {sortIndicesByScore(
+                        results.inliers,
+                        results.lofScores
+                      ).map((inlierIndex) => {
                         const item = data[inlierIndex];
                         const score = results.lofScores[inlierIndex];
                         return (
