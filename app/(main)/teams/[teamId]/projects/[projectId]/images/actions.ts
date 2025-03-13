@@ -1,14 +1,11 @@
 "use server";
 
-import {
-  findSimilarImagesFromTextQuery,
-  type SearchResults,
-} from "@/lib/embed";
+import { findSimilarImagesFromTextQuery, SearchResult } from "@/lib/embed";
 
 export async function searchImagesWithText(
   query: string,
   projectId: string
-): Promise<SearchResults> {
+): Promise<SearchResult[]> {
   if (!query.trim()) return [];
 
   const results = await findSimilarImagesFromTextQuery(

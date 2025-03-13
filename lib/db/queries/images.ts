@@ -3,10 +3,11 @@ import { desc, eq } from "drizzle-orm";
 import { db } from "../drizzle";
 import { images, type NewImageType } from "../schema";
 
-export async function getImagesForProject(projectId: number) {
+export async function getImagesForProject(projectId: number, limit?: number) {
   return db.query.images.findMany({
     where: eq(images.projectId, projectId),
     orderBy: desc(images.createdAt),
+    limit,
     with: {
       label: true,
     },

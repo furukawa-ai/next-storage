@@ -66,7 +66,7 @@ export function TSNEVisualization({
   const handleWheel = (e: React.WheelEvent) => {
     e.preventDefault();
     const delta = e.deltaY;
-    const scaleFactor = delta > 0 ? 0.98 : 1.02;
+    const scaleFactor = delta > 0 ? 0.96 : 1.04;
     const newScale = Math.max(0.1, Math.min(5, transform.scale * scaleFactor));
 
     // Calculate cursor position relative to the container
@@ -109,7 +109,10 @@ export function TSNEVisualization({
     const handleResize = () => {
       if (containerRef.current) {
         const { width, height } = containerRef.current.getBoundingClientRect();
-        setDimensions({ width, height });
+        setDimensions({
+          width: width,
+          height: height,
+        });
       }
     };
 

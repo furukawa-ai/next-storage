@@ -1,7 +1,7 @@
 import { and, cosineDistance, desc, eq, gt, sql } from "drizzle-orm";
 import { VoyageAIClient } from "voyageai";
 import { db } from "../db/drizzle";
-import { images } from "../db/schema";
+import { images, labels } from "../db/schema";
 
 const voyageClient = new VoyageAIClient({ apiKey: process.env.VOYAGE_API_KEY });
 const MODEL_NAME = "voyage-multimodal-3";
@@ -65,6 +65,7 @@ async function findSimilarImages(embedding: number[], projectId: number) {
   return db
     .select({
       image: images,
+      label: labels,
       similarity,
     })
     .from(images)
@@ -73,7 +74,14 @@ async function findSimilarImages(embedding: number[], projectId: number) {
     )
     .orderBy(desc(similarity))
     .limit(RESULTS_LIMIT)
-    .then((res) => res.map((r) => ({ ...r.image, similarity: r.similarity })));
+    .leftJoin(labels, eq(images.labelId, labels.id))
+    .then((res) =>
+      res.map((r) => ({
+        ...r.image,
+        label: r.label,
+        similarity: r.similarity,
+      }))
+    );
 }
 
 /**
@@ -98,6 +106,6 @@ export async function findSimilarImagesFromTextQuery(
   return findSimilarImages(embedding, projectId);
 }
 
-export type SearchResults = Awaited<
+export type SearchResult = Awaited<
   ReturnType<typeof findSimilarImagesFromTextQuery>
->;
+>[number];

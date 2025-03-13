@@ -5,7 +5,7 @@ import { SearchForm } from "./search-form";
 import { searchImagesWithText } from "./actions";
 import { ImageCard } from "./image-card";
 import { notFound } from "next/navigation";
-import { SearchResults } from "@/lib/embed";
+import { SearchResult } from "@/lib/embed";
 import { PageMenu } from "./page-menu";
 import { getLabelsForProject } from "@/lib/db/queries/labels";
 
@@ -21,7 +21,7 @@ export default async function ImagesPage({
   const project = await getProjectById(parseInt(projectId));
   if (!project) notFound();
 
-  let images: ImageWithLabel[] | SearchResults = [];
+  let images: ImageWithLabel[] | SearchResult[] = [];
   if (query) {
     images = await searchImagesWithText(query, projectId);
   } else {

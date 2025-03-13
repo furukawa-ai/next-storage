@@ -6,7 +6,7 @@ import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { ImageType } from "@/lib/db/schema";
 import { Check } from "lucide-react";
 import { ImgCardContext } from "@/hooks/image-card-context";
-import { SearchResults } from "@/lib/embed";
+import { SearchResult } from "@/lib/embed";
 import { cn } from "@/lib/utils";
 
 export function ImagePreview({
@@ -14,7 +14,7 @@ export function ImagePreview({
   urlPromise,
   className = "",
 }: {
-  image: ImageType | SearchResults[number];
+  image: ImageType | SearchResult;
   urlPromise: string | Promise<string>;
   className?: string;
 }) {

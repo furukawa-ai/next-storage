@@ -1,5 +1,6 @@
 import { createImage } from "@/lib/db/queries/images";
 import { getUser } from "@/lib/db/queries/users";
+import { ImageType } from "@/lib/db/schema";
 import { generateEmbeddingFromBuffer } from "@/lib/embed";
 import { saveFileToS3 } from "@/lib/s3";
 import sizeOf from "image-size";
@@ -35,36 +36,60 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const imageRecords = [];
+    const imageRecords: ImageType[] = [];
 
-    for (const file of uploadedFiles) {
-      if (!(file instanceof File)) {
-        continue;
-      }
+    // for (const file of uploadedFiles) {
+    //   if (!(file instanceof File)) {
+    //     continue;
+    //   }
 
-      // Convert File to Buffer
-      const buffer = Buffer.from(await file.arrayBuffer());
-      const { width, height } = sizeOf(buffer);
+    //   // Convert File to Buffer
+    //   const buffer = Buffer.from(await file.arrayBuffer());
+    //   const { width, height } = sizeOf(buffer);
 
-      // Save file to S3
-      const { key } = await saveFileToS3(file.name, buffer, file.type);
+    //   // Save file to S3
+    //   const { key } = await saveFileToS3(file.name, buffer, file.type);
 
-      const embedding = await generateEmbeddingFromBuffer(buffer);
+    //   const embedding = await generateEmbeddingFromBuffer(buffer);
 
-      // Save image information to database
-      const imageRecord = await createImage({
-        projectId: Number(projectId),
-        name: file.name,
-        key,
-        size: buffer.length,
-        mimeType: file.type,
-        width,
-        height,
-        embedding,
-      });
+    //   // Save image information to database
+    //   const imageRecord = await createImage({
+    //     projectId: Number(projectId),
+    //     name: file.name,
+    //     key,
+    //     size: buffer.length,
+    //     mimeType: file.type,
+    //     width,
+    //     height,
+    //     embedding,
+    //   });
 
-      imageRecords.push(imageRecord);
-    }
+    //   imageRecords.push(imageRecord);
+    // }
+
+    await Promise.all(
+      uploadedFiles.map(async (file) => {
+        if (!(file instanceof File)) return;
+
+        const buffer = Buffer.from(await file.arrayBuffer());
+        const { width, height } = sizeOf(buffer);
+
+        const { key } = await saveFileToS3(file.name, buffer, file.type);
+
+        const embedding = await generateEmbeddingFromBuffer(buffer);
+
+        const imageRecord = await createImage({
+          projectId: Number(projectId),
+          name: file.name,
+          key,
+          width,
+          height,
+          embedding,
+        });
+
+        imageRecords.push(imageRecord);
+      })
+    );
 
     return NextResponse.json({
       message: "Files uploaded successfully",

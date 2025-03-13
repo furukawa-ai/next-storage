@@ -1,6 +1,6 @@
 import { ImagePreview } from "@/components/image-preview";
 import { DeleteImageButton } from "./delete-image-button";
-import { SearchResults } from "@/lib/embed";
+import { SearchResult } from "@/lib/embed";
 import { Suspense } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import { generateDownloadUrl } from "@/lib/s3";
@@ -13,7 +13,7 @@ export function ImageCard({
   teamId,
   projectId,
 }: {
-  image: ImageWithLabel | SearchResults[number];
+  image: ImageWithLabel | SearchResult;
   teamId: string;
   projectId: string;
 }) {
