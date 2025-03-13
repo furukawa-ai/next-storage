@@ -37,7 +37,7 @@ export const projects = pgTable("projects", {
   id: serial("id").primaryKey(),
   teamId: integer("team_id")
     .notNull()
-    .references(() => teams.id),
+    .references(() => teams.id, { onDelete: "cascade" }),
   name: varchar("name", { length: 100 }).notNull(),
   description: text("description"),
   status: varchar("status", { length: 20 }).notNull().default("active"),
@@ -50,7 +50,7 @@ export const labels = pgTable("labels", {
   id: serial("id").primaryKey(),
   projectId: integer("project_id")
     .notNull()
-    .references(() => projects.id),
+    .references(() => projects.id, { onDelete: "cascade" }),
   name: varchar("name", { length: 100 }).notNull(),
   color: varchar("color", { length: 7 }).notNull(), // Format: #RRGGBB
 });
@@ -61,8 +61,10 @@ export const images = pgTable(
     id: serial("id").primaryKey(),
     projectId: integer("project_id")
       .notNull()
-      .references(() => projects.id),
-    labelId: integer("label_id").references(() => labels.id),
+      .references(() => projects.id, { onDelete: "cascade" }),
+    labelId: integer("label_id").references(() => labels.id, {
+      onDelete: "set null",
+    }),
     name: varchar("name", { length: 100 }).notNull(),
     key: text("key").notNull(),
     size: integer("size"),
@@ -86,10 +88,10 @@ export const teamMembers = pgTable("team_members", {
   id: serial("id").primaryKey(),
   userId: integer("user_id")
     .notNull()
-    .references(() => users.id),
+    .references(() => users.id, { onDelete: "cascade" }),
   teamId: integer("team_id")
     .notNull()
-    .references(() => teams.id),
+    .references(() => teams.id, { onDelete: "cascade" }),
   role: varchar("role", { length: 50 }).notNull(),
   joinedAt: timestamp("joined_at").notNull().defaultNow(),
 });
@@ -98,8 +100,10 @@ export const activityLogs = pgTable("activity_logs", {
   id: serial("id").primaryKey(),
   teamId: integer("team_id")
     .notNull()
-    .references(() => teams.id),
-  userId: integer("user_id").references(() => users.id),
+    .references(() => teams.id, { onDelete: "cascade" }),
+  userId: integer("user_id").references(() => users.id, {
+    onDelete: "set null",
+  }),
   action: text("action").notNull(),
   timestamp: timestamp("timestamp").notNull().defaultNow(),
   ipAddress: varchar("ip_address", { length: 45 }),
@@ -109,12 +113,12 @@ export const invitations = pgTable("invitations", {
   id: serial("id").primaryKey(),
   teamId: integer("team_id")
     .notNull()
-    .references(() => teams.id),
+    .references(() => teams.id, { onDelete: "cascade" }),
   email: varchar("email", { length: 255 }).notNull(),
   role: varchar("role", { length: 50 }).notNull(),
   invitedBy: integer("invited_by")
     .notNull()
-    .references(() => users.id),
+    .references(() => users.id, { onDelete: "cascade" }),
   invitedAt: timestamp("invited_at").notNull().defaultNow(),
   status: varchar("status", { length: 20 }).notNull().default("pending"),
 });
