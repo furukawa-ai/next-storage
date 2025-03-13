@@ -6,6 +6,7 @@ import LOFComponent, { type Point, type LOFResult } from "@/lib/lof";
 import { useState } from "react";
 import { ImagePreview } from "@/components/image-preview";
 import { ImageWithLabel } from "@/lib/db/queries/images";
+import { Badge } from "@/components/ui/badge";
 
 interface DataItem {
   image: ImageWithLabel;
@@ -123,9 +124,17 @@ export function AnomalyDetectionClient({ project, data }: ClientProps) {
                               urlPromise={item.url}
                               className="w-32"
                             />
-                            <div className="absolute top-2 right-2 bg-red-500 text-white px-2 py-1 rounded text-xs">
-                              Outlier
-                            </div>
+                            {"label" in item.image && item.image.label && (
+                              <Badge
+                                variant="outline"
+                                className="text-white absolute top-2 right-2"
+                                style={{
+                                  backgroundColor: item.image.label.color,
+                                }}
+                              >
+                                {item.image.label.name}
+                              </Badge>
+                            )}
                             <div className="absolute bottom-2 left-2 bg-black/70 text-white px-2 py-1 rounded text-xs">
                               Score: {score.toFixed(2)}
                             </div>
@@ -153,9 +162,18 @@ export function AnomalyDetectionClient({ project, data }: ClientProps) {
                               urlPromise={item.url}
                               className="w-32"
                             />
-                            <div className="absolute top-2 right-2 bg-green-500 text-white px-2 py-1 rounded text-xs">
-                              Normal
-                            </div>
+                            {"label" in item.image && item.image.label && (
+                              <Badge
+                                variant="outline"
+                                className="text-white absolute top-2 right-2"
+                                style={{
+                                  backgroundColor: item.image.label.color,
+                                }}
+                              >
+                                {item.image.label.name}
+                              </Badge>
+                            )}
+
                             <div className="absolute bottom-2 left-2 bg-black/70 text-white px-2 py-1 rounded text-xs">
                               Score: {score.toFixed(2)}
                             </div>

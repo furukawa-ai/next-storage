@@ -79,9 +79,14 @@ export default function AppSidebar({ teams }: { teams: Team[] }) {
       title: "t-SNE",
     },
     {
-      url: `/teams/${teamId}/projects/${projectId}/anomaly-detection`,
+      url: `/teams/${teamId}/projects/${projectId}/anomaly-detection-lof`,
       icon: AlertTriangle,
-      title: "Anomaly Detection",
+      title: "AnoDet LOF",
+    },
+    {
+      url: `/teams/${teamId}/projects/${projectId}/anomaly-detection-iso`,
+      icon: AlertTriangle,
+      title: "AnoDet ISO",
     },
   ];
 

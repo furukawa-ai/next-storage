@@ -1,15 +1,15 @@
 import { getProjectById } from "@/lib/db/queries/projects";
 import { getImagesForProject } from "@/lib/db/queries/images";
 import { notFound } from "next/navigation";
-import { AnomalyDetectionClient } from "./anomaly-detection";
+import { AnomalyDetectionISOClient } from "./anomaly-detection-iso";
 import { generateDownloadUrl } from "@/lib/s3";
 
 interface Props {
-  params: { teamId: string; projectId: string };
+  params: Promise<{ teamId: string; projectId: string }>;
 }
 
 export default async function AnomalyDetectionPage({ params }: Props) {
-  const { projectId } = params;
+  const { projectId } = await params;
   const project = await getProjectById(parseInt(projectId));
   if (!project) notFound();
 
@@ -23,5 +23,5 @@ export default async function AnomalyDetectionPage({ params }: Props) {
         embedding: image.embedding!,
       }))
   );
-  return <AnomalyDetectionClient project={project} data={data} />;
+  return <AnomalyDetectionISOClient project={project} data={data} />;
 }
