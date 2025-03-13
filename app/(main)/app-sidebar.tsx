@@ -13,6 +13,7 @@ import {
   Users,
   ChartScatter,
   Tag,
+  AlertTriangle,
 } from "lucide-react";
 import {
   Sidebar,
@@ -76,6 +77,11 @@ export default function AppSidebar({ teams }: { teams: Team[] }) {
       url: `/teams/${teamId}/projects/${projectId}/t-sne`,
       icon: ChartScatter,
       title: "t-SNE",
+    },
+    {
+      url: `/teams/${teamId}/projects/${projectId}/anomaly-detection`,
+      icon: AlertTriangle,
+      title: "Anomaly Detection",
     },
   ];
 
