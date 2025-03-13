@@ -3,11 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { ImagePreview } from "@/components/image-preview";
 import { TSNE } from "./tsne-algorithm";
-import { ImageType } from "@/lib/db/schema";
 import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { PageShell } from "@/components/page-shell";
+import { ImageWithLabel } from "@/lib/db/queries/images";
 
 function Point({
   x,
@@ -17,13 +17,13 @@ function Point({
 }: {
   x: number;
   y: number;
-  image: ImageType;
+  image: ImageWithLabel;
   url: string;
 }) {
   return (
     <div
-      className="absolute w-10 h-10 -translate-x-1/2 -translate-y-1/2 cursor-pointer hover:z-10 transition-all hover:scale-110 hover:opacity-30"
-      style={{ left: x, top: y }}
+      className="absolute w-10 h-10 -translate-x-1/2 -translate-y-1/2 cursor-pointer hover:z-10 transition-all hover:scale-300"
+      style={{ left: x, top: y, border: `2px solid ${image.label?.color}` }}
     >
       <ImagePreview image={image} urlPromise={url} />
     </div>
@@ -45,7 +45,7 @@ function scaleLinear(
 export function TSNEVisualization({
   data,
 }: {
-  data: { image: ImageType; url: string; embedding: number[] }[];
+  data: { image: ImageWithLabel; url: string; embedding: number[] }[];
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const animationFrameRef = useRef<number | undefined>(undefined);
@@ -53,7 +53,7 @@ export function TSNEVisualization({
   const [iterations, setIterations] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
   const [points, setPoints] = useState<
-    { x: number; y: number; image: ImageType }[]
+    { x: number; y: number; image: ImageWithLabel }[]
   >([]);
   const [perplexity, setPerplexity] = useState(20);
   const [epsilon, setEpsilon] = useState(0.5);

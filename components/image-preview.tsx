@@ -32,7 +32,7 @@ export function ImagePreview({
   return (
     <div
       className={cn(
-        "relative cursor-pointer overflow-hidden text-center outline-destructive outline-0 hover:outline-2",
+        "relative cursor-pointer overflow-hidden text-center",
         className
       )}
       onClick={() => handleClickImageCard(image.id)}

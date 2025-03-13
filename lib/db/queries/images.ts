@@ -4,12 +4,18 @@ import { db } from "../drizzle";
 import { images, type NewImageType } from "../schema";
 
 export async function getImagesForProject(projectId: number) {
-  return db
-    .select()
-    .from(images)
-    .where(eq(images.projectId, projectId))
-    .orderBy(desc(images.createdAt));
+  return db.query.images.findMany({
+    where: eq(images.projectId, projectId),
+    orderBy: desc(images.createdAt),
+    with: {
+      label: true,
+    },
+  });
 }
+
+export type ImageWithLabel = Awaited<
+  ReturnType<typeof getImagesForProject>
+>[number];
 
 export async function getImageById(imageId: number) {
   return db

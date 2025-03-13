@@ -1,18 +1,19 @@
 import { ImagePreview } from "@/components/image-preview";
 import { DeleteImageButton } from "./delete-image-button";
-import { ImageType } from "@/lib/db/schema";
 import { SearchResults } from "@/lib/embed";
 import { Suspense } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import { generateDownloadUrl } from "@/lib/s3";
 import { Loader } from "@/components/loader";
+import { ImageWithLabel } from "@/lib/db/queries/images";
+import { Badge } from "@/components/ui/badge";
 
 export function ImageCard({
   image,
   teamId,
   projectId,
 }: {
-  image: ImageType | SearchResults[number];
+  image: ImageWithLabel | SearchResults[number];
   teamId: string;
   projectId: string;
 }) {
@@ -23,7 +24,7 @@ export function ImageCard({
           <ImagePreview
             image={image}
             urlPromise={generateDownloadUrl(image.key)}
-            className="w-[200px]"
+            className="w-[200px] outline-destructive outline-0 hover:outline-2"
           />
         </Suspense>
       </ErrorBoundary>
@@ -36,6 +37,15 @@ export function ImageCard({
                 minute: "2-digit",
               })}
         </span>
+        {"label" in image && image.label && (
+          <Badge
+            variant="outline"
+            className="text-white"
+            style={{ backgroundColor: image.label.color }}
+          >
+            {image.label.name}
+          </Badge>
+        )}
         <DeleteImageButton
           imageId={image.id.toString()}
           teamId={teamId}

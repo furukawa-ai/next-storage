@@ -1,12 +1,11 @@
-import { getImagesForProject } from "@/lib/db/queries/images";
+import { getImagesForProject, ImageWithLabel } from "@/lib/db/queries/images";
 import { getProjectById } from "@/lib/db/queries/projects";
 import { ImageUploader } from "./image-uploader";
-import { type ImageType } from "@/lib/db/schema";
 import { SearchForm } from "./search-form";
 import { searchImagesWithText } from "./actions";
 import { ImageCard } from "./image-card";
 import { notFound } from "next/navigation";
-import { type SearchResults } from "@/lib/embed";
+import { SearchResults } from "@/lib/embed";
 import { PageMenu } from "./page-menu";
 import { getLabelsForProject } from "@/lib/db/queries/labels";
 
@@ -22,7 +21,7 @@ export default async function ImagesPage({
   const project = await getProjectById(parseInt(projectId));
   if (!project) notFound();
 
-  let images: ImageType[] | SearchResults = [];
+  let images: ImageWithLabel[] | SearchResults = [];
   if (query) {
     images = await searchImagesWithText(query, projectId);
   } else {
