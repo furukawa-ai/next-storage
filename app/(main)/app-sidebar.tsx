@@ -81,13 +81,13 @@ export default function AppSidebar({ teams }: { teams: Team[] }) {
     {
       url: `/teams/${teamId}/projects/${projectId}/anomaly-detection-lof`,
       icon: AlertTriangle,
-      title: "AnoDet LOF",
+      title: "Anomaly Det",
     },
-    {
-      url: `/teams/${teamId}/projects/${projectId}/anomaly-detection-iso`,
-      icon: AlertTriangle,
-      title: "AnoDet ISO",
-    },
+    // {
+    //   url: `/teams/${teamId}/projects/${projectId}/anomaly-detection-iso`,
+    //   icon: AlertTriangle,
+    //   title: "AnoDet ISO",
+    // },
   ];
 
   async function handleSignOut() {
