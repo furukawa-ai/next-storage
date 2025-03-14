@@ -234,7 +234,7 @@ const LOFComponent: React.FC<LOFComponentProps> = ({
     if (data.length > 0) {
       calculateResults();
     }
-  }, [data, k, threshold]);
+  }, [k, threshold]);
 
   const calculateResults = () => {
     setIsCalculating(true);
