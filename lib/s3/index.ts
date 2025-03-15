@@ -8,7 +8,7 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 // Initialize S3 client with Supabase S3-compatible storage
 const s3Client = new S3Client({
-  region: "auto",
+  region: process.env.S3_REGION || "ap-northeast-1",
   endpoint: process.env.S3_URL,
   credentials: {
     accessKeyId: process.env.S3_ACCESS_KEY || "",
