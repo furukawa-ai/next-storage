@@ -5,57 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1726443359662,
-      "tag": "0000_soft_the_anarchist",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1740952840878,
-      "tag": "0001_huge_hex",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1740953251749,
-      "tag": "0002_old_odin",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1740957387680,
-      "tag": "0003_wide_doctor_faustus",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1740963307575,
-      "tag": "0004_third_salo",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1740963307576,
-      "tag": "0005_add_extensions",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "7",
-      "when": 1740963307577,
-      "tag": "0006_add_embedding_to_images",
-      "breakpoints": true
-    },
-    {
-      "idx": 7,
-      "version": "7",
-      "when": 1740963307578,
-      "tag": "0007_add_embedding_index",
+      "when": 1742085207928,
+      "tag": "0000_cuddly_captain_marvel",
       "breakpoints": true
     }
   ]

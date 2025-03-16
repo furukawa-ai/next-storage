@@ -1,1 +1,0 @@
-ALTER TABLE "images" ADD COLUMN "embedding" vector(1536); 

@@ -1,1 +1,0 @@
-CREATE INDEX "embeddingIndex" ON "images" USING hnsw ("embedding" vector_cosine_ops); 
