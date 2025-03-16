@@ -6,99 +6,101 @@ Next Storage is an AI-powered image anomaly detection platform that leverages cu
 
 ```mermaid
 erDiagram
-    users ||--o{ teamMembers : has
-    users ||--o{ invitationsSent : sends
     users {
         int id PK
-        string name
-        string email
-        string passwordHash
-        string role
-        timestamp createdAt
-        timestamp updatedAt
-        timestamp deletedAt
+        varchar name
+        varchar email
+        text password_hash
+        varchar role
+        timestamp created_at
+        timestamp updated_at
+        timestamp deleted_at
     }
-
-    teams ||--o{ teamMembers : has
-    teams ||--o{ activityLogs : has
-    teams ||--o{ invitations : has
-    teams ||--o{ projects : has
+    
     teams {
         int id PK
-        string name
-        timestamp createdAt
-        timestamp updatedAt
-        string stripeCustomerId
-        string stripeSubscriptionId
-        string stripeProductId
-        string planName
-        string subscriptionStatus
+        varchar name
+        timestamp created_at
+        timestamp updated_at
+        text stripe_customer_id
+        text stripe_subscription_id
+        text stripe_product_id
+        varchar plan_name
+        varchar subscription_status
     }
-
-    projects ||--o{ images : has
-    projects ||--o{ labels : has
+    
     projects {
         int id PK
-        int teamId FK
-        string name
-        string description
-        string status
-        timestamp createdAt
-        timestamp updatedAt
-        timestamp deletedAt
+        int team_id FK
+        varchar name
+        text description
+        varchar status
+        timestamp created_at
+        timestamp updated_at
+        timestamp deleted_at
     }
-
-    images ||--o| labels : has
+    
+    labels {
+        int id PK
+        int project_id FK
+        varchar name
+        varchar color
+    }
+    
     images {
         int id PK
-        int projectId FK
-        int labelId FK
-        string name
-        string key
+        int project_id FK
+        int label_id FK
+        varchar name
+        text key
         int size
         int width
         int height
-        string mimeType
+        varchar mime_type
         vector embedding
-        timestamp createdAt
-        timestamp updatedAt
-        timestamp deletedAt
+        timestamp created_at
+        timestamp updated_at
+        timestamp deleted_at
     }
-
-    labels {
+    
+    team_members {
         int id PK
-        int projectId FK
-        string name
-        string color
-        timestamp createdAt
-        timestamp updatedAt
-        timestamp deletedAt
+        int user_id FK
+        int team_id FK
+        varchar role
+        timestamp joined_at
     }
-
-    teamMembers {
+    
+    activity_logs {
         int id PK
-        int userId FK
-        int teamId FK
-        string role
-        timestamp joinedAt
-    }
-
-    activityLogs {
-        int id PK
-        int teamId FK
-        int userId FK
-        string action
+        int team_id FK
+        int user_id FK
+        text action
         timestamp timestamp
-        string ipAddress
+        varchar ip_address
     }
-
+    
     invitations {
         int id PK
-        int teamId FK
-        string email
-        string role
-        int invitedBy FK
-        timestamp invitedAt
-        string status
+        int team_id FK
+        varchar email
+        varchar role
+        int invited_by FK
+        timestamp invited_at
+        varchar status
     }
+
+    teams ||--o{ projects : "has many"
+    teams ||--o{ team_members : "has many"
+    teams ||--o{ activity_logs : "has many"
+    teams ||--o{ invitations : "has many"
+    
+    projects ||--o{ images : "has many"
+    projects ||--o{ labels : "has many"
+    
+    labels ||--o{ images : "has many"
+    
+    users ||--o{ team_members : "has many"
+    users ||--o{ invitations : "invited"
+    users ||--o{ activity_logs : "performed"
 ```
