@@ -2,6 +2,8 @@
 
 import { neon, neonConfig } from '@neondatabase/serverless';
 import { drizzle } from 'drizzle-orm/neon-http';
+// import { drizzle } from 'drizzle-orm/postgres-js';
+// import postgres from 'postgres';
 import ws from 'ws';
 import * as schema from './schema';
 import dotenv from 'dotenv';
@@ -26,5 +28,7 @@ if (process.env.NODE_ENV === 'development') {
 neonConfig.webSocketConstructor = ws;
 
 const sql = neon(connectionString);
+export const db = drizzle({client:sql, schema });
 
-export const db = drizzle({ client: sql, schema });
+// export const client = postgres(process.env.POSTGRES_URL);
+// export const db = drizzle(client, { schema });

@@ -96,9 +96,13 @@ export async function POST(request: NextRequest) {
       images: imageRecords,
     });
   } catch (error) {
-    console.error("Upload error:", error);
+    console.error("Upload error details:", {
+      error,
+      message: error instanceof Error ? error.message : 'Unknown error',
+      stack: error instanceof Error ? error.stack : undefined
+    });
     return NextResponse.json(
-      { error: "Error uploading files" },
+      { error: error instanceof Error ? error.message : "Error uploading files" },
       { status: 500 }
     );
   }

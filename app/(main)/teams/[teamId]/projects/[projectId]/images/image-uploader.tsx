@@ -69,7 +69,8 @@ export function ImageUploader({
 
       if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || "Failed to upload images");
+        toast.error(error.error || `Failed to upload images (${response.status}: ${response.statusText})`);
+        throw new Error(error.error || `Failed to upload images (${response.status}: ${response.statusText})`);
       }
 
       await response.json();
