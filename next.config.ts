@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
     ppr: true,
   },
   images: {
-    domains: ["127.0.0.1", "s3.ap-northeast-1.amazonaws.com"],
+    domains: ["127.0.0.1", "localhost", "s3.ap-northeast-1.amazonaws.com"],
   },
 };
 
