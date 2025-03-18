@@ -26,7 +26,7 @@ const euclideanDistance = (point1: Point, point2: Point): number => {
 };
 
 /**
- * Calculate distance matrix between all points
+ * Step 1: Calculate distance matrix between all points
  */
 const calculateDistanceMatrix = (data: Point[]): DistanceMatrix => {
     const n = data.length;
@@ -46,7 +46,7 @@ const calculateDistanceMatrix = (data: Point[]): DistanceMatrix => {
 };
 
 /**
- * Find k-nearest neighbors for each point
+ * Step 2: Find k-nearest neighbors for each point
  */
 const findKNearestNeighbors = (
     distanceMatrix: DistanceMatrix,
@@ -75,7 +75,7 @@ const findKNearestNeighbors = (
 };
 
 /**
- * Calculate reachability distance for each point
+ * Step 3: Calculate reachability distance for each point
  */
 const calculateReachabilityDistances = (
     distanceMatrix: DistanceMatrix,
@@ -102,7 +102,7 @@ const calculateReachabilityDistances = (
 };
 
 /**
- * Calculate local reachability density for each point
+ * Step 4: Calculate local reachability density for each point
  */
 const calculateLocalReachabilityDensity = (
     reachabilityDistances: ReachabilityDistances,
@@ -125,7 +125,7 @@ const calculateLocalReachabilityDensity = (
 };
 
 /**
- * Calculate LOF scores for each point
+ * Step 5: Calculate LOF scores for each point
  */
 const calculateLOF = (
     lrd: LocalReachabilityDensity,
@@ -148,7 +148,7 @@ const calculateLOF = (
 };
 
 /**
- * Identify outliers based on LOF scores and a threshold
+ * Step 6: Identify outliers based on LOF scores and a threshold
  */
 const identifyOutliers = (
     lofScores: number[],
@@ -178,25 +178,20 @@ export const localOutlierFactor = (
 ): LOFResult => {
     // Step 1: Calculate distance matrix
     const distanceMatrix = calculateDistanceMatrix(data);
-
     // Step 2: Find k-nearest neighbors
     const kDistances = findKNearestNeighbors(distanceMatrix, k);
-
     // Step 3: Calculate reachability distances
     const reachabilityDistances = calculateReachabilityDistances(
         distanceMatrix,
         kDistances
     );
-
     // Step 4: Calculate local reachability density
     const lrd = calculateLocalReachabilityDensity(
         reachabilityDistances,
         kDistances
     );
-
     // Step 5: Calculate LOF scores
     const lofScores = calculateLOF(lrd, kDistances);
-
     // Step 6: Identify outliers
     const { outliers, inliers } = identifyOutliers(lofScores, threshold);
 
