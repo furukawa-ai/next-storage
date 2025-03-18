@@ -53,7 +53,7 @@ export function LOFScoreDistribution({ scores, threshold = 1.1, numBins = 15 }: 
 
   return (
     <div>
-      <h3 className="text-lg font-semibold">LOF Scores Distribution</h3>
+      <h3>LOF Scores Distribution</h3>
       <ChartContainer config={chartConfig} className="h-[200px] w-full">
         <BarChart accessibilityLayer data={chartData}>
           <CartesianGrid vertical={false} />

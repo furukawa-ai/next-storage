@@ -150,7 +150,7 @@ const calculateLOF = (
 /**
  * Step 6: Identify outliers based on LOF scores and a threshold
  */
-const identifyOutliers = (
+export const identifyOutliers = (
     lofScores: number[],
     threshold: number
 ): { outliers: number[]; inliers: number[] } => {
@@ -168,6 +168,8 @@ const identifyOutliers = (
     return { outliers, inliers };
 };
 
+type LOFScores = number[];
+
 /**
  * Main LOF algorithm function
  */
@@ -175,7 +177,7 @@ export const localOutlierFactor = (
     data: Point[],
     k: number,
     threshold: number
-): LOFResult => {
+): LOFScores => {
     // Step 1: Calculate distance matrix
     const distanceMatrix = calculateDistanceMatrix(data);
     // Step 2: Find k-nearest neighbors
@@ -192,8 +194,8 @@ export const localOutlierFactor = (
     );
     // Step 5: Calculate LOF scores
     const lofScores = calculateLOF(lrd, kDistances);
-    // Step 6: Identify outliers
-    const { outliers, inliers } = identifyOutliers(lofScores, threshold);
 
-    return { lofScores, outliers, inliers };
-}; 
+    // return { lofScores, outliers, inliers };
+    return lofScores;
+};
+
