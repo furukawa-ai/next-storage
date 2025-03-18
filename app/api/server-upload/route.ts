@@ -1,9 +1,9 @@
-import { createImage } from "@/lib/db/queries/images";
+import { createImage, getImagesForProject } from "@/lib/db/queries/images";
 import { getUser } from "@/lib/db/queries/users";
 import { ImageType, AutoLabelType } from "@/lib/db/schema";
 import { generateEmbeddingFromBuffer } from "@/lib/embed";
 import { saveFileToS3 } from "@/lib/s3";
-import { localOutlierFactor, type Point } from "@/lib/lof-logic";
+import { localOutlierFactor, identifyOutliers, type Point } from "@/lib/lof-logic";
 import sizeOf from "image-size";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -17,7 +17,11 @@ const searchParamsSchema = z.object({
   th: z.preprocess(
     (val) => (val ? parseFloat(String(val)) : 1.5),
     z.number().min(0.1).max(10)
-  ).default(1.5)
+  ).default(1.5),
+  limit: z.preprocess(
+    (val) => (val ? parseInt(String(val)) : 200),
+    z.number().int().min(1).max(1000)
+  ).default(200)
 });
 
 export async function POST(request: NextRequest) {
@@ -36,7 +40,7 @@ export async function POST(request: NextRequest) {
       }, { status: 400 });
     }
 
-    const { autoLabel, k, th } = searchParamsResult.data;
+    const { autoLabel, k, th, limit } = searchParamsResult.data;
 
     const formData = await request.formData();
     const uploadedFiles = formData.getAll("files");
@@ -62,7 +66,9 @@ export async function POST(request: NextRequest) {
     }
 
     const imageRecords: ImageType[] = [];
-    const embeddings: Point[] = [];
+
+    const images = await getImagesForProject(Number(projectId), limit);
+    let embeddings: Point[] = images.filter((image) => image.embedding).map((image) => image.embedding!);
 
     // First pass: Process files and collect embeddings
     await Promise.all(
@@ -93,7 +99,8 @@ export async function POST(request: NextRequest) {
 
     // Second pass: If anomaly detection is enabled, process the embeddings
     if (autoLabel === "anodet" && embeddings.length > 0) {
-      const { outliers } = localOutlierFactor(embeddings, k, th);
+      const lofScores = localOutlierFactor(embeddings, k);
+      const { outliers } = identifyOutliers(lofScores, th);
 
       // Update image records with auto labels based on LOF results
       for (let i = 0; i < imageRecords.length; i++) {
