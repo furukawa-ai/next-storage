@@ -6,6 +6,19 @@ import { saveFileToS3 } from "@/lib/s3";
 import { localOutlierFactor, type Point } from "@/lib/lof-logic";
 import sizeOf from "image-size";
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+
+const searchParamsSchema = z.object({
+  autoLabel: z.enum(["anodet", "llm"]).optional(),
+  k: z.preprocess(
+    (val) => (val ? parseInt(String(val)) : 5),
+    z.number().int().min(1).max(20)
+  ).default(5),
+  th: z.preprocess(
+    (val) => (val ? parseFloat(String(val)) : 1.5),
+    z.number().min(0.1).max(10)
+  ).default(1.5)
+});
 
 export async function POST(request: NextRequest) {
   try {
@@ -14,11 +27,16 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // Get search params
-    const searchParams = request.nextUrl.searchParams;
-    const anodet = searchParams.get("anodet") === "true";
-    const k = searchParams.get("k") ? parseInt(searchParams.get("k")!) : 5;
-    const th = searchParams.get("th") ? parseFloat(searchParams.get("th")!) : 1.5;
+    // Parse and validate search params
+    const searchParamsResult = searchParamsSchema.safeParse(Object.fromEntries(request.nextUrl.searchParams));
+    if (!searchParamsResult.success) {
+      return NextResponse.json({
+        error: "Invalid search parameters",
+        details: searchParamsResult.error.errors
+      }, { status: 400 });
+    }
+
+    const { autoLabel, k, th } = searchParamsResult.data;
 
     const formData = await request.formData();
     const uploadedFiles = formData.getAll("files");
@@ -66,7 +84,7 @@ export async function POST(request: NextRequest) {
           width,
           height,
           embedding,
-          autoLabel: anodet ? undefined : null // We'll update this later if anodet is true
+          autoLabel: null // We'll update this later if autoLabel is specified
         });
 
         imageRecords.push(imageRecord);
@@ -74,21 +92,26 @@ export async function POST(request: NextRequest) {
     );
 
     // Second pass: If anomaly detection is enabled, process the embeddings
-    if (anodet && embeddings.length > 0) {
+    if (autoLabel === "anodet" && embeddings.length > 0) {
       const { outliers } = localOutlierFactor(embeddings, k, th);
 
       // Update image records with auto labels based on LOF results
       for (let i = 0; i < imageRecords.length; i++) {
-        const autoLabel = outliers.includes(i) ? AutoLabelType.FAIL : AutoLabelType.PASS;
+        const autoLabelValue = outliers.includes(i) ? AutoLabelType.FAIL : AutoLabelType.PASS;
         // Update the local record
-        imageRecords[i].autoLabel = autoLabel;
+        imageRecords[i].autoLabel = autoLabelValue;
 
         // Update the database record
         await createImage({
           ...imageRecords[i],
-          autoLabel
+          autoLabel: autoLabelValue
         });
       }
+    }
+    // TODO: Handle LLM auto-labeling case when implemented
+    else if (autoLabel === "llm") {
+      // LLM-based labeling logic will be implemented here
+      console.log("LLM auto-labeling not yet implemented");
     }
 
     return NextResponse.json({
