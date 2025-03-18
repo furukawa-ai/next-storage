@@ -1,6 +1,12 @@
 # Next Storage
 
-Next Storage is an AI-powered image anomaly detection platform that leverages cutting-edge vector embeddings technology to transform image analysis. Our platform helps businesses detect irregularities, ensure quality control, and make data-driven decisions with unparalleled accuracy and speed.
+Next Storage is an AI-powered image store platform that leverages cutting-edge vector embeddings technology to transform image analysis. Our platform helps businesses detect irregularities, ensure quality control, and make data-driven decisions with unparalleled accuracy and speed.
+
+## Features
+
+- semantic search for image by vector embedding
+- t-sne vector visualization
+- auto labeling by llm or anomaly-detection
 
 ## ERD
 
