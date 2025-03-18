@@ -91,7 +91,7 @@ async function uploadImage(file: File) {
         <h2 className="text-xl font-semibold mb-4">Algorithm Parameters</h2>
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="outline">Get API Endpoint</Button>
+            <Button variant="outline">Get Code to Upload with Anomaly Detection</Button>
           </DialogTrigger>
           <DialogContent className="sm:w-full sm:max-w-4xl max-h-[95vh] overflow-y-auto">
             <DialogHeader>
