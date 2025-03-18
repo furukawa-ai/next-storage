@@ -8,7 +8,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-
+import { Code } from "lucide-react";
 export function CodeSnippetDialog({
   apiEndpoint,
   projectId,
@@ -26,7 +26,10 @@ export function CodeSnippetDialog({
   return (
     <Dialog>
       <DialogTrigger asChild >
-        <Button variant="outline" > Get Code to Upload with Anomaly Detection </Button>
+        <Button variant="default" >
+          <span className="mr-2">Code Snippets</span>
+          <Code className="w-4 h-4" />
+        </Button>
       </DialogTrigger>
       < DialogContent className="sm:w-full sm:max-w-4xl max-h-[95vh] overflow-y-auto" >
         <DialogHeader>

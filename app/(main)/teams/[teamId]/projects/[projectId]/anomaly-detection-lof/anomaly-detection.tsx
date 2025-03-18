@@ -45,8 +45,10 @@ export function AnomalyDetectionClient({
     <div className="space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="flex flex-col gap-4">
-          <h2 className="text-xl font-semibold">Algorithm Parameters</h2>
-          <CodeSnippetDialog apiEndpoint={apiEndpoint} projectId={projectId} teamId={teamId} />
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-xl font-semibold">Algorithm Parameters</h2>
+            <CodeSnippetDialog apiEndpoint={apiEndpoint} projectId={projectId} teamId={teamId} />
+          </div>
           <div className="flex items-center gap-2">
             <Label htmlFor="k-value">k (number of neighbors): {k}</Label>
             <Slider
@@ -71,13 +73,9 @@ export function AnomalyDetectionClient({
               className="w-64"
             />
           </div>
-        </div>
-        <div className="flex flex-col gap-4">
-          <h2 className="text-xl font-semibold mb-4">
-            Anomaly Detection Results
-          </h2>
           {results && <LOFScoreDistribution scores={results.lofScores} threshold={threshold} />}
         </div>
+        <HowItWorks />
       </div>
 
       <div>
@@ -117,5 +115,39 @@ export function AnomalyDetectionClient({
         }
       </div>
     </div >
+  );
+}
+
+function HowItWorks() {
+  return (
+    <div className="bg-white rounded-lg shadow p-6">
+      <h2 className="text-xl font-semibold mb-4">How it Works</h2>
+      <div className="prose max-w-none">
+        <p>
+          The Local Outlier Factor (LOF) algorithm is used to detect anomalies
+          in your image embeddings by:
+        </p>
+        <ol className="list-decimal list-inside space-y-2">
+          <li>
+            Comparing each image&apos;s embedding with its k-nearest neighbors
+          </li>
+          <li>
+            Calculating the local density of each point in the embedding space
+          </li>
+          <li>
+            Identifying images that have significantly different densities from
+            their neighbors
+          </li>
+          <li>
+            Images with high LOF scores (above the threshold) are considered
+            anomalies
+          </li>
+        </ol>
+        <p className="mt-4">
+          Adjust the k value and threshold parameters to fine-tune the anomaly
+          detection sensitivity.
+        </p>
+      </div>
+    </div>
   );
 }
