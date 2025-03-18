@@ -168,7 +168,6 @@ export const identifyOutliers = (
     return { outliers, inliers };
 };
 
-type LOFScores = number[];
 
 /**
  * Main LOF algorithm function
@@ -176,8 +175,7 @@ type LOFScores = number[];
 export const localOutlierFactor = (
     data: Point[],
     k: number,
-    threshold: number
-): LOFScores => {
+): number[] => {
     // Step 1: Calculate distance matrix
     const distanceMatrix = calculateDistanceMatrix(data);
     // Step 2: Find k-nearest neighbors
