@@ -24,6 +24,8 @@ export const users = pgTable("users", {
   deletedAt: timestamp("deleted_at"),
 });
 
+export const planNameEnum = pgEnum("plan_name_type", ["Free", "Plus", "Enterprise"]);
+
 export const teams = pgTable("teams", {
   id: serial("id").primaryKey(),
   name: varchar("name", { length: 100 }).notNull(),
@@ -32,7 +34,7 @@ export const teams = pgTable("teams", {
   stripeCustomerId: text("stripe_customer_id").unique(),
   stripeSubscriptionId: text("stripe_subscription_id").unique(),
   stripeProductId: text("stripe_product_id"),
-  planName: varchar("plan_name", { length: 50 }),
+  planName: planNameEnum("plan_name").default("Free"),
   subscriptionStatus: varchar("subscription_status", { length: 20 }),
 });
 

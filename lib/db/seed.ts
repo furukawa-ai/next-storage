@@ -6,35 +6,34 @@ import { hashPassword } from '@/lib/auth/session';
 async function createStripeProducts() {
   console.log('Creating Stripe products and prices...');
 
-  const baseProduct = await stripe.products.create({
-    name: 'Base',
-    description: 'Base subscription plan',
+  const freePlan = await stripe.products.create({
+    name: 'Free',
+    description: 'Free plan with 100GB storage and 10k image uploads per month',
   });
 
-  await stripe.prices.create({
-    product: baseProduct.id,
-    unit_amount: 800, // $8 in cents
-    currency: 'usd',
-    recurring: {
-      interval: 'month',
-      trial_period_days: 7,
-    },
-  });
+  // Free plan has no price as it's free
 
-  const plusProduct = await stripe.products.create({
+  const plusPlan = await stripe.products.create({
     name: 'Plus',
-    description: 'Plus subscription plan',
+    description: 'Plus plan with 2TB storage and 200k image uploads per month',
   });
 
   await stripe.prices.create({
-    product: plusProduct.id,
-    unit_amount: 1200, // $12 in cents
+    product: plusPlan.id,
+    unit_amount: 2000, // $20 in cents
     currency: 'usd',
     recurring: {
       interval: 'month',
       trial_period_days: 7,
     },
   });
+
+  const enterprisePlan = await stripe.products.create({
+    name: 'Enterprise',
+    description: 'Enterprise plan with unlimited storage and custom features',
+  });
+
+  // Enterprise plan has no fixed price, requires contacting sales
 
   console.log('Stripe products and prices created successfully.');
 }
