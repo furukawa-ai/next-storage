@@ -19,21 +19,29 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useParams } from "next/navigation";
+import { getPythonCode, getTypescriptCode, getCurlCode, responseFormatExample } from "./code-snippet";
 
 export function AnomalyDetectionClient({
   data,
+  teamId,
+  projectId,
 }: {
   data: {
     image: ImageWithLabel;
     url: string;
     embedding: number[];
   }[];
+  teamId: string;
+  projectId: string;
 }) {
   const [k, setK] = useState<number>(5);
   const [threshold, setThreshold] = useState<number>(1.5);
   const [results, setResults] = useState<LOFResult | null>(null);
-  const params = useParams();
+
+
+  if (!teamId || !projectId) {
+    return <div>Team or project not found</div>;
+  }
 
   // Sort indices by LOF scores in descending order
   const sortIndicesByScore = (indices: number[], scores: number[]) => {
@@ -43,47 +51,9 @@ export function AnomalyDetectionClient({
   const baseURL = typeof window !== 'undefined' ? window.location.origin : '';
   const apiEndpoint = `${baseURL}/api/server-upload?autoLabel=anodet&k=${k}&th=${threshold}`;
 
-  const pythonCode = `import requests
-
-# File to upload
-files = {'files': ('image.jpg', open('image.jpg', 'rb'))}
-
-# Send POST request to the API endpoint
-url = '${apiEndpoint}'
-response = requests.post(url, files=files, data={'projectId': '${params.projectId}', 'teamId': '${params.teamId}'})
-
-# Handle response
-if response.status_code == 200:
-    result = response.json()
-    print('Upload successful:', result)
-else:
-    print('Upload failed:', response.text)`;
-
-  const typescriptCode = `const url = '${apiEndpoint}'
-
-// Using fetch API
-async function uploadImage(file: File) {
-  const formData = new FormData();
-  formData.append('files', file);
-  formData.append('projectId', '${params.projectId}');
-  formData.append('teamId', '${params.teamId}');
-
-  try {
-    const response = await fetch(url, {method: 'POST', body: formData});
-    if (!response.ok) throw new Error(\`HTTP error! status: \${response.status}\`)
-
-    const result = await response.json();
-    return result;
-  } catch (error) {
-    console.error('Upload failed:', error);
-    throw error;
-  }
-}`;
-
-  const curlCode = `curl -X POST '${apiEndpoint}' \\
-  -F 'files=@image.jpg' \\
-  -F 'projectId=${params.projectId}' \\
-  -F 'teamId=${params.teamId}'`;
+  const pythonCode = getPythonCode(apiEndpoint, projectId, teamId);
+  const typescriptCode = getTypescriptCode(apiEndpoint, projectId, teamId);
+  const curlCode = getCurlCode(apiEndpoint, projectId, teamId);
 
   return (
     <div className="space-y-4">
@@ -133,17 +103,7 @@ async function uploadImage(file: File) {
             <div className="text-sm text-muted-foreground mt-4">
               <p className="font-medium">Response Format:</p>
               <pre className="bg-slate-100 p-2 rounded mt-1 text-xs whitespace-pre-wrap break-words">
-                {`{
-  "message": "Files uploaded successfully",
-  "images": [
-    {
-      "id": "...",
-      "name": "image.jpg",
-      "autoLabel": "PASS" | "FAIL",
-      // other image properties
-    }
-  ]
-}`}
+                {responseFormatExample}
               </pre>
             </div>
           </DialogContent>

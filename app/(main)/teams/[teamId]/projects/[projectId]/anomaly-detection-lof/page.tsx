@@ -10,7 +10,7 @@ interface Props {
 }
 
 export default async function AnomalyDetectionPage({ params }: Props) {
-  const { projectId } = await params;
+  const { projectId, teamId } = await params;
   const project = await getProjectById(parseInt(projectId));
   if (!project) notFound();
 
@@ -29,7 +29,7 @@ export default async function AnomalyDetectionPage({ params }: Props) {
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-bold">Anomaly Detection</h1>
       </div>
-      <AnomalyDetectionClient data={data} />
+      <AnomalyDetectionClient data={data} teamId={teamId} projectId={projectId} />
       <HowItWorks />
     </PageShell>
   );
