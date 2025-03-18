@@ -97,7 +97,7 @@ export function AnomalyDetectionClient({
                       {image.label && (
                         <Badge
                           variant="outline"
-                          className="text-white absolute top-2 right-2"
+                          className=" absolute top-2 right-2"
                           style={{
                             backgroundColor: image.label.color,
                           }}
@@ -105,7 +105,7 @@ export function AnomalyDetectionClient({
                           {image.label.name}
                         </Badge>
                       )}
-                      <div className="absolute bottom-2 left-2 bg-black/70 text-white px-2 py-1 rounded text-xs">
+                      <div className="absolute bottom-2 left-2 bg-black/70  px-2 py-1 rounded text-xs">
                         Score: {results.lofScores[idx].toFixed(2)}
                       </div>
                     </div>

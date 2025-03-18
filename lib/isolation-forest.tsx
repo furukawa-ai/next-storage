@@ -262,7 +262,7 @@ const IsolationForestComponent: React.FC<IsolationForestComponentProps> = ({
           <p>Calculating Isolation Forest scores...</p>
           <button
             onClick={handleCancel}
-            className="px-3 py-1 text-sm bg-red-500 text-white rounded hover:bg-red-600"
+            className="px-3 py-1 text-sm bg-red-500  rounded hover:bg-red-600"
           >
             Cancel
           </button>

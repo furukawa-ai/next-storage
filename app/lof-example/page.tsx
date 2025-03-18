@@ -82,7 +82,7 @@ export default function LOFExamplePage() {
       <div className="mb-8">
         <h2 className="text-xl font-semibold mb-4">Sample Dataset</h2>
         <div className="overflow-x-auto">
-          <table className="min-w-full bg-white border border-gray-200">
+          <table className="min-w-full  border border-gray-200">
             <thead>
               <tr>
                 <th className="py-2 px-4 border-b">Index</th>
@@ -131,7 +131,7 @@ export default function LOFExamplePage() {
           <div className="mt-4">
             <button
               onClick={() => setShowScores(!showScores)}
-              className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+              className="px-4 py-2 bg-blue-500  rounded hover:bg-blue-600"
             >
               {showScores ? "Hide LOF Scores" : "Show LOF Scores"}
             </button>
@@ -163,7 +163,7 @@ export default function LOFExamplePage() {
                   : ""
                   }`}
               >
-                <span className="text-white text-xs">{index}</span>
+                <span className=" text-xs">{index}</span>
               </div>
             );
           })}

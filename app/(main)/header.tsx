@@ -29,7 +29,7 @@ import {
   BreadcrumbList,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-
+import { ThemeToggle } from "@/components/theme-toggle";
 export function Header({
   teams,
   projects,
@@ -71,14 +71,14 @@ export function Header({
   ];
 
   return (
-    <header className="border-b border-gray-200">
-      <div className="h-[3rem] px-4 flex justify-between items-center">
-        <div className="flex items-center gap-4">
+    <header className="border-b border-primary/50">
+      <div className="h-[3rem] px-4 flex items-center">
+        <div className="flex items-center gap-4 mr-auto">
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
                 <Link href="/" className="flex items-center gap-2">
-                  <CircleIcon className="h-4 w-4 text-orange-500" />
+                  <CircleIcon className="h-4 w-4 " />
                   <span className="font-semibold">NextStorage</span>
                 </Link>
               </BreadcrumbItem>
@@ -194,15 +194,15 @@ export function Header({
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <Button
-              asChild
-              className="bg-black hover:bg-gray-800 text-white text-sm px-4 py-2 rounded-full"
-            >
-              <Link href="/sign-up">Sign Up</Link>
+            <Button variant="link" asChild>
+              <Link href="/sign-up">
+                Sign Up
+              </Link>
             </Button>
           )}
         </div>
+        <ThemeToggle />
       </div>
-    </header>
+    </header >
   );
 }

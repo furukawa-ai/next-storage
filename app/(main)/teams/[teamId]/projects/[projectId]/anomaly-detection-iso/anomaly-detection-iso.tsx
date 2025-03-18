@@ -105,7 +105,7 @@ export function AnomalyDetectionISOClient({ project, data }: ClientProps) {
           <h1 className="text-2xl font-bold">Anomaly Detection</h1>
         </div>
 
-        <div className="bg-white rounded-lg shadow p-6">
+        <div className=" rounded-lg shadow p-6">
           <div className="mb-6">
             <h2 className="text-xl font-semibold mb-4">Algorithm Parameters</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -126,7 +126,7 @@ export function AnomalyDetectionISOClient({ project, data }: ClientProps) {
                   onChange={(e) => setNTrees(parseInt(e.target.value))}
                   className="w-full"
                 />
-                <p className="text-sm text-gray-500 mt-1">
+                <p className="text-sm  mt-1">
                   Recommended: {defaultParams.nTrees} trees
                 </p>
               </div>
@@ -147,7 +147,7 @@ export function AnomalyDetectionISOClient({ project, data }: ClientProps) {
                   onChange={(e) => setSampleSize(parseInt(e.target.value))}
                   className="w-full"
                 />
-                <p className="text-sm text-gray-500 mt-1">
+                <p className="text-sm  mt-1">
                   Recommended: {defaultParams.sampleSize} samples
                 </p>
               </div>
@@ -156,11 +156,10 @@ export function AnomalyDetectionISOClient({ project, data }: ClientProps) {
               <button
                 onClick={handleStartCalculation}
                 disabled={isCalculating || points.length === 0}
-                className={`px-4 py-2 rounded ${
-                  isCalculating || points.length === 0
-                    ? "bg-gray-300 cursor-not-allowed"
-                    : "bg-green-500 hover:bg-green-600 text-white"
-                }`}
+                className={`px-4 py-2 rounded ${isCalculating || points.length === 0
+                  ? "bg-gray-300 cursor-not-allowed"
+                  : "bg-green-500 hover:bg-green-600 "
+                  }`}
               >
                 Start Calculation
               </button>
@@ -169,7 +168,7 @@ export function AnomalyDetectionISOClient({ project, data }: ClientProps) {
 
           {points.length === 0 ? (
             <div className="text-center py-8">
-              <p className="text-gray-500">
+              <p className="">
                 No images with embeddings found. Please add images with
                 embeddings to detect anomalies.
               </p>
@@ -208,7 +207,7 @@ export function AnomalyDetectionISOClient({ project, data }: ClientProps) {
                               {"label" in item.image && item.image.label && (
                                 <Badge
                                   variant="outline"
-                                  className="text-white absolute top-2 right-2"
+                                  className=" absolute top-2 right-2"
                                   style={{
                                     backgroundColor: item.image.label.color,
                                   }}
@@ -216,7 +215,7 @@ export function AnomalyDetectionISOClient({ project, data }: ClientProps) {
                                   {item.image.label.name}
                                 </Badge>
                               )}
-                              <div className="absolute bottom-2 left-2 bg-black/70 text-white px-2 py-1 rounded text-xs">
+                              <div className="absolute bottom-2 left-2 bg-black/70  px-2 py-1 rounded text-xs">
                                 Score: {score.toFixed(2)}
                               </div>
                             </div>
@@ -245,7 +244,7 @@ export function AnomalyDetectionISOClient({ project, data }: ClientProps) {
                               {"label" in item.image && item.image.label && (
                                 <Badge
                                   variant="outline"
-                                  className="text-white absolute top-2 right-2"
+                                  className=" absolute top-2 right-2"
                                   style={{
                                     backgroundColor: item.image.label.color,
                                   }}
@@ -253,7 +252,7 @@ export function AnomalyDetectionISOClient({ project, data }: ClientProps) {
                                   {item.image.label.name}
                                 </Badge>
                               )}
-                              <div className="absolute bottom-2 left-2 bg-black/70 text-white px-2 py-1 rounded text-xs">
+                              <div className="absolute bottom-2 left-2 bg-black/70  px-2 py-1 rounded text-xs">
                                 Score: {score.toFixed(2)}
                               </div>
                             </div>
@@ -268,7 +267,7 @@ export function AnomalyDetectionISOClient({ project, data }: ClientProps) {
           )}
         </div>
 
-        <div className="bg-white rounded-lg shadow p-6">
+        <div className=" rounded-lg shadow p-6">
           <h2 className="text-xl font-semibold mb-4">How it Works</h2>
           <div className="prose max-w-none">
             <p>

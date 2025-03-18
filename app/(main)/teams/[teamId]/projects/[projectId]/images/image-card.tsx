@@ -33,14 +33,14 @@ export function ImageCard({
           {"similarity" in image
             ? (image.similarity * 100).toFixed(1) + "% match"
             : image.createdAt.toLocaleDateString("ja-JP", {
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
+              hour: "2-digit",
+              minute: "2-digit",
+            })}
         </span>
         {"label" in image && image.label && (
           <Badge
             variant="outline"
-            className="text-white"
+            className=""
             style={{ backgroundColor: image.label.color }}
           >
             {image.label.name}

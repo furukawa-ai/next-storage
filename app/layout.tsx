@@ -4,6 +4,7 @@ import { Manrope } from "next/font/google";
 import { UserProvider } from "@/lib/auth";
 import { getUser } from "@/lib/db/queries/users";
 import { Toaster } from "sonner";
+import { ThemeProvider } from "@/components/theme-provider";
 
 export const metadata: Metadata = {
   title: "NextStorage",
@@ -25,15 +26,19 @@ export default function RootLayout({
   let userPromise = getUser();
 
   return (
-    <html
-      lang="en"
-      className={`bg-white dark:bg-gray-950 text-black dark:text-white ${manrope.className}`}
-    >
-      <body className="min-h-[100dvh] bg-gray-50">
-        <UserProvider userPromise={userPromise}>
-          {children}
-          <Toaster position="top-right" />
-        </UserProvider>
+    <html lang="en" suppressHydrationWarning>
+      <body className={`min-h-[100dvh] bg-background ${manrope.className}`}>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <UserProvider userPromise={userPromise}>
+            {children}
+            <Toaster position="top-right" />
+          </UserProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

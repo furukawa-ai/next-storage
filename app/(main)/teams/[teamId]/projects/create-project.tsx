@@ -38,9 +38,7 @@ export function CreateProject({ teamId }: { teamId: string }) {
 
   if (!isOpen) {
     return (
-      <Button
-        className="bg-orange-500 hover:bg-orange-600"
-        onClick={() => setIsOpen(true)}
+      <Button onClick={() => setIsOpen(true)}
       >
         <PlusCircle className="mr-2 h-4 w-4" />
         Create Project
@@ -50,7 +48,7 @@ export function CreateProject({ teamId }: { teamId: string }) {
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg shadow-lg w-full max-w-md">
+      <div className=" rounded-lg shadow-lg w-full max-w-md">
         <div className="flex justify-between items-center p-6 border-b">
           <h2 className="text-xl font-semibold">Create New Project</h2>
           <Button

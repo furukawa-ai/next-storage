@@ -52,7 +52,7 @@ export function CreateTeamDialog() {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button className="bg-orange-500 hover:bg-orange-600">
+        <Button className="text-primary-foreground">
           <PlusCircle className="mr-2 h-4 w-4" />
           Create Team
         </Button>

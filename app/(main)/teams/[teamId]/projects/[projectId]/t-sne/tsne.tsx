@@ -229,7 +229,7 @@ export function TSNEVisualization({
               onValueChange={(value) => setPerplexity(value[0])}
               className="w-32"
             />
-            <span className="text-sm text-gray-500">{perplexity}</span>
+            <span className="text-sm ">{perplexity}</span>
           </div>
           <div className="flex items-center gap-2">
             <Label htmlFor="epsilon">Epsilon:</Label>
@@ -242,7 +242,7 @@ export function TSNEVisualization({
               onValueChange={(value) => setEpsilon(value[0])}
               className="w-32"
             />
-            <span className="text-sm text-gray-500">{epsilon}</span>
+            <span className="text-sm ">{epsilon}</span>
           </div>
           <div className="flex items-center gap-2 ml-auto">
             <Label>Iterations: {iterations}</Label>

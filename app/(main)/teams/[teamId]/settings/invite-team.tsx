@@ -75,7 +75,7 @@ export function InviteTeamMember({ teamId }: { teamId: number }) {
           )}
           <Button
             type="submit"
-            className="bg-orange-500 hover:bg-orange-600 text-white"
+            className="bg-orange-500 hover:bg-orange-600 "
             disabled={isInvitePending || !isOwner}
           >
             {isInvitePending ? (

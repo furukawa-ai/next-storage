@@ -38,7 +38,7 @@ export default async function TeamPage({
 
       <div className="p-4 flex-1 space-y-4">
         <div className="flex items-center gap-2">
-          <h1 className="text-2xl font-bold text-gray-900">
+          <h1 className="text-2xl font-bold ">
             {team.name} Projects
           </h1>
           <div className="mx-auto" />
@@ -52,10 +52,10 @@ export default async function TeamPage({
 
         {projects.length === 0 ? (
           <div className="text-center py-12">
-            <h2 className="text-xl font-medium text-gray-900 mb-2">
+            <h2 className="text-xl font-medium  mb-2">
               No projects yet
             </h2>
-            <p className="text-gray-500 mb-6">
+            <p className=" mb-6">
               Create your first project to get started
             </p>
             <CreateProject teamId={teamId} />
@@ -71,15 +71,15 @@ export default async function TeamPage({
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-sm text-gray-500">
+                  <div className="text-sm ">
                     Status:{" "}
                     <span className="font-medium">{project.status}</span>
                   </div>
-                  <div className="text-sm text-gray-500">
+                  <div className="text-sm ">
                     Created: {new Date(project.createdAt).toLocaleDateString()}
                   </div>
                 </CardContent>
-                <CardFooter className="bg-gray-50 px-6 py-3 flex gap-2">
+                <CardFooter className="bg-background px-6 py-3 flex gap-2">
                   <Link
                     href={`/teams/${teamId}/projects/${project.id}`}
                     className="w-full"

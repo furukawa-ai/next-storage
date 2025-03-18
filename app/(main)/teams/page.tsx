@@ -14,6 +14,7 @@ import {
 import { Users } from "lucide-react";
 import { CreateTeamDialog } from "./create-team-dialog";
 import { PageShell } from "@/components/page-shell";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export default async function TeamsPage() {
   // Get the current user session
@@ -48,24 +49,24 @@ export default async function TeamsPage() {
               <CardContent>
                 <div className="flex -space-x-2 overflow-hidden">
                   {team.teamMembers?.slice(0, 5).map((member) => (
-                    <div
-                      key={member.user.id}
-                      className="h-8 w-8 rounded-full ring-2 ring-white bg-gray-200 flex items-center justify-center text-xs font-medium"
-                      title={member.user.name || member.user.email}
-                    >
-                      {(member.user.name || member.user.email)
-                        .charAt(0)
-                        .toUpperCase()}
-                    </div>
+                    <Avatar>
+                      <AvatarImage src={""} />
+                      <AvatarFallback>
+                        {member.user.name?.charAt(0) || member.user.email?.charAt(0)}
+                      </AvatarFallback>
+                    </Avatar>
                   ))}
                   {(team.teamMembers?.length || 0) > 5 && (
-                    <div className="h-8 w-8 rounded-full ring-2 ring-white bg-gray-200 flex items-center justify-center text-xs font-medium">
-                      +{(team.teamMembers?.length || 0) - 5}
-                    </div>
+                    <Avatar>
+                      <AvatarImage src={""} />
+                      <AvatarFallback>
+                        +{(team.teamMembers?.length || 0) - 5}
+                      </AvatarFallback>
+                    </Avatar>
                   )}
                 </div>
               </CardContent>
-              <CardFooter className="bg-gray-50 px-6 py-3">
+              <CardFooter className="bg-background px-6 py-3">
                 <Link href={`/teams/${team.id}`} className="w-full">
                   <Button variant="outline" className="w-full">
                     <Users className="mr-2 h-4 w-4" />
@@ -76,12 +77,12 @@ export default async function TeamsPage() {
             </Card>
           ))
         ) : (
-          <Card className="flex flex-col items-center justify-center p-6 border-dashed border-2 border-gray-300 bg-gray-50">
-            <Users className="h-12 w-12 text-gray-400 mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-1">
+          <Card className="flex flex-col items-center justify-center p-6 border-dashed border-2 border-muted bg-background">
+            <Users className="h-12 w-12  mb-4" />
+            <h3 className="text-lg font-medium  mb-1">
               No Teams Yet
             </h3>
-            <p className="text-sm text-gray-500 text-center mb-4">
+            <p className="text-sm  text-center mb-4">
               You haven't joined any teams yet. Create your first team to get
               started.
             </p>

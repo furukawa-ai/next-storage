@@ -79,7 +79,7 @@ export default function IsolationForestExamplePage() {
       <div className="mb-8">
         <h2 className="text-xl font-semibold mb-4">Sample Dataset</h2>
         <div className="overflow-x-auto">
-          <table className="min-w-full bg-white border border-gray-200">
+          <table className="min-w-full  border border-gray-200">
             <thead>
               <tr>
                 <th className="py-2 px-4 border-b">Index</th>
@@ -101,8 +101,8 @@ export default function IsolationForestExamplePage() {
                     results?.outliers.includes(index)
                       ? "bg-red-100"
                       : results?.inliers.includes(index)
-                      ? "bg-green-50"
-                      : ""
+                        ? "bg-green-50"
+                        : ""
                   }
                 >
                   <td className="py-2 px-4 border-b">{index}</td>
@@ -128,7 +128,7 @@ export default function IsolationForestExamplePage() {
           <div className="mt-4">
             <button
               onClick={() => setShowScores(!showScores)}
-              className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+              className="px-4 py-2 bg-blue-500  rounded hover:bg-blue-600"
             >
               {showScores ? "Hide Anomaly Scores" : "Show Anomaly Scores"}
             </button>
@@ -147,20 +147,18 @@ export default function IsolationForestExamplePage() {
             return (
               <div
                 key={index}
-                className={`absolute w-4 h-4 rounded-full transform -translate-x-1/2 -translate-y-1/2 flex items-center justify-center ${
-                  results?.outliers.includes(index)
-                    ? "bg-red-500"
-                    : "bg-blue-500"
-                }`}
+                className={`absolute w-4 h-4 rounded-full transform -translate-x-1/2 -translate-y-1/2 flex items-center justify-center ${results?.outliers.includes(index)
+                  ? "bg-red-500"
+                  : "bg-blue-500"
+                  }`}
                 style={{
                   left: `${x}%`,
                   top: `${y}%`,
                 }}
-                title={`Point ${index}: (${point[0]}, ${point[1]})${
-                  results ? ` - Score: ${results.scores[index].toFixed(3)}` : ""
-                }`}
+                title={`Point ${index}: (${point[0]}, ${point[1]})${results ? ` - Score: ${results.scores[index].toFixed(3)}` : ""
+                  }`}
               >
-                <span className="text-white text-xs">{index}</span>
+                <span className=" text-xs">{index}</span>
               </div>
             );
           })}
