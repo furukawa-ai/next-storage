@@ -64,6 +64,7 @@ erDiagram
         int height
         varchar mime_type
         vector embedding
+        enum auto_label "pass|fail"
         timestamp created_at
         timestamp updated_at
         timestamp deleted_at

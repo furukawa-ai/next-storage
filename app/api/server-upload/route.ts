@@ -1,8 +1,9 @@
 import { createImage } from "@/lib/db/queries/images";
 import { getUser } from "@/lib/db/queries/users";
-import { ImageType } from "@/lib/db/schema";
+import { ImageType, AutoLabelType } from "@/lib/db/schema";
 import { generateEmbeddingFromBuffer } from "@/lib/embed";
 import { saveFileToS3 } from "@/lib/s3";
+import { localOutlierFactor, type Point } from "@/lib/lof-logic";
 import sizeOf from "image-size";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -12,6 +13,12 @@ export async function POST(request: NextRequest) {
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
+    // Get search params
+    const searchParams = request.nextUrl.searchParams;
+    const anodet = searchParams.get("anodet") === "true";
+    const k = searchParams.get("k") ? parseInt(searchParams.get("k")!) : 5;
+    const th = searchParams.get("th") ? parseFloat(searchParams.get("th")!) : 1.5;
 
     const formData = await request.formData();
     const uploadedFiles = formData.getAll("files");
@@ -37,46 +44,20 @@ export async function POST(request: NextRequest) {
     }
 
     const imageRecords: ImageType[] = [];
+    const embeddings: Point[] = [];
 
-    // for (const file of uploadedFiles) {
-    //   if (!(file instanceof File)) {
-    //     continue;
-    //   }
-
-    //   // Convert File to Buffer
-    //   const buffer = Buffer.from(await file.arrayBuffer());
-    //   const { width, height } = sizeOf(buffer);
-
-    //   // Save file to S3
-    //   const { key } = await saveFileToS3(file.name, buffer, file.type);
-
-    //   const embedding = await generateEmbeddingFromBuffer(buffer);
-
-    //   // Save image information to database
-    //   const imageRecord = await createImage({
-    //     projectId: Number(projectId),
-    //     name: file.name,
-    //     key,
-    //     size: buffer.length,
-    //     mimeType: file.type,
-    //     width,
-    //     height,
-    //     embedding,
-    //   });
-
-    //   imageRecords.push(imageRecord);
-    // }
-
+    // First pass: Process files and collect embeddings
     await Promise.all(
       uploadedFiles.map(async (file) => {
         if (!(file instanceof File)) return;
 
         const buffer = Buffer.from(await file.arrayBuffer());
         const { width, height } = sizeOf(buffer);
+        const embedding = await generateEmbeddingFromBuffer(buffer);
+
+        embeddings.push(embedding);
 
         const { key } = await saveFileToS3(file.name, buffer, file.type);
-
-        const embedding = await generateEmbeddingFromBuffer(buffer);
 
         const imageRecord = await createImage({
           projectId: Number(projectId),
@@ -85,11 +66,30 @@ export async function POST(request: NextRequest) {
           width,
           height,
           embedding,
+          autoLabel: anodet ? undefined : null // We'll update this later if anodet is true
         });
 
         imageRecords.push(imageRecord);
       })
     );
+
+    // Second pass: If anomaly detection is enabled, process the embeddings
+    if (anodet && embeddings.length > 0) {
+      const { outliers } = localOutlierFactor(embeddings, k, th);
+
+      // Update image records with auto labels based on LOF results
+      for (let i = 0; i < imageRecords.length; i++) {
+        const autoLabel = outliers.includes(i) ? AutoLabelType.FAIL : AutoLabelType.PASS;
+        // Update the local record
+        imageRecords[i].autoLabel = autoLabel;
+
+        // Update the database record
+        await createImage({
+          ...imageRecords[i],
+          autoLabel
+        });
+      }
+    }
 
     return NextResponse.json({
       message: "Files uploaded successfully",

@@ -8,7 +8,10 @@ import {
   timestamp,
   varchar,
   vector,
+  pgEnum,
 } from "drizzle-orm/pg-core";
+
+export const autoLabelEnum = pgEnum("auto_label_type", ["pass", "fail"]);
 
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
@@ -72,6 +75,7 @@ export const images = pgTable(
     height: integer("height").notNull(),
     mimeType: varchar("mime_type", { length: 100 }),
     embedding: vector("embedding", { dimensions: 1024 }),
+    autoLabel: autoLabelEnum("auto_label"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
     deletedAt: timestamp("deleted_at"),
@@ -235,4 +239,9 @@ export enum ActivityType {
   DELETE_PROJECT = "DELETE_PROJECT",
   UPLOAD_IMAGE = "UPLOAD_IMAGE",
   DELETE_IMAGE = "DELETE_IMAGE",
+}
+
+export enum AutoLabelType {
+  PASS = "pass",
+  FAIL = "fail",
 }
