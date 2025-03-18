@@ -61,6 +61,7 @@ export default function AppSidebar({ teams }: { teams: Team[] }) {
     { url: `/teams/${teamId}/security`, icon: Shield, title: "Security" },
     { url: `/teams/${teamId}/pricing`, icon: CreditCard, title: "Pricing" },
   ];
+  const isTeamMenuItemPage = teamMenuItems.some((item) => pathname === item.url);
 
   const projectMenuItems = [
     {
@@ -128,7 +129,7 @@ export default function AppSidebar({ teams }: { teams: Team[] }) {
             </SidebarGroupContent>
           </SidebarGroup>
         )}
-        {isTeamPage && (
+        {isTeamPage || isTeamMenuItemPage && (
           <SidebarGroup>
             <SidebarGroupLabel>Team Menu</SidebarGroupLabel>
             <SidebarGroupContent>
