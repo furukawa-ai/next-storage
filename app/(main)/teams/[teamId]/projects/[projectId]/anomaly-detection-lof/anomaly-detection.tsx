@@ -34,7 +34,7 @@ export function AnomalyDetectionClient({
   const apiEndpoint = `${baseURL}/api/server-upload?autoLabel=anodet&k=${k}&th=${threshold}`;
 
   useEffect(() => {
-    const lofScores = localOutlierFactor(data.map((item) => item.embedding), k, threshold);
+    const lofScores = localOutlierFactor(data.map((item) => item.embedding), k);
     setLofScores(lofScores);
   }, [k]);
 
