@@ -18,6 +18,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useParams } from "next/navigation";
 
 export function AnomalyDetectionClient({
@@ -42,6 +43,48 @@ export function AnomalyDetectionClient({
   const baseURL = typeof window !== 'undefined' ? window.location.origin : '';
   const apiEndpoint = `${baseURL}/api/server-upload?autoLabel=anodet&k=${k}&th=${threshold}`;
 
+  const pythonCode = `import requests
+
+# File to upload
+files = {'files': ('image.jpg', open('image.jpg', 'rb'))}
+
+# Send POST request to the API endpoint
+url = '${apiEndpoint}'
+response = requests.post(url, files=files, data={'projectId': '${params.projectId}', 'teamId': '${params.teamId}'})
+
+# Handle response
+if response.status_code == 200:
+    result = response.json()
+    print('Upload successful:', result)
+else:
+    print('Upload failed:', response.text)`;
+
+  const typescriptCode = `const url = '${apiEndpoint}'
+
+// Using fetch API
+async function uploadImage(file: File) {
+  const formData = new FormData();
+  formData.append('files', file);
+  formData.append('projectId', '${params.projectId}');
+  formData.append('teamId', '${params.teamId}');
+
+  try {
+    const response = await fetch(url, {method: 'POST', body: formData});
+    if (!response.ok) throw new Error(\`HTTP error! status: \${response.status}\`)
+
+    const result = await response.json();
+    return result;
+  } catch (error) {
+    console.error('Upload failed:', error);
+    throw error;
+  }
+}`;
+
+  const curlCode = `curl -X POST '${apiEndpoint}' \\
+  -F 'files=@image.jpg' \\
+  -F 'projectId=${params.projectId}' \\
+  -F 'teamId=${params.teamId}'`;
+
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
@@ -50,23 +93,58 @@ export function AnomalyDetectionClient({
           <DialogTrigger asChild>
             <Button variant="outline">Get API Endpoint</Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="sm:w-full sm:max-w-4xl max-h-[95vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>API Endpoint</DialogTitle>
               <DialogDescription>
-                Use this endpoint to upload images with automatic anomaly detection:
+                Use this endpoint to upload images with automatic anomaly detection
               </DialogDescription>
             </DialogHeader>
-            <div className="bg-slate-100 p-4 rounded-md">
-              <code className="text-sm break-all">{apiEndpoint}</code>
+            <div className="mt-4">
+              <Tabs defaultValue="python" className="w-full">
+                <TabsList className="grid w-full grid-cols-3">
+                  <TabsTrigger value="python">Python</TabsTrigger>
+                  <TabsTrigger value="typescript">TypeScript</TabsTrigger>
+                  <TabsTrigger value="curl">cURL</TabsTrigger>
+                </TabsList>
+                <TabsContent value="python" className="mt-4">
+                  <div className="bg-slate-100 p-4 rounded-md">
+                    <pre className="text-sm overflow-x-auto whitespace-pre-wrap break-words">
+                      <code>{pythonCode}</code>
+                    </pre>
+                  </div>
+                </TabsContent>
+                <TabsContent value="typescript" className="mt-4">
+                  <div className="bg-slate-100 p-4 rounded-md">
+                    <pre className="text-sm overflow-x-auto whitespace-pre-wrap break-words">
+                      <code>{typescriptCode}</code>
+                    </pre>
+                  </div>
+                </TabsContent>
+                <TabsContent value="curl" className="mt-4">
+                  <div className="bg-slate-100 p-4 rounded-md">
+                    <pre className="text-sm overflow-x-auto whitespace-pre-wrap break-words">
+                      <code>{curlCode}</code>
+                    </pre>
+                  </div>
+                </TabsContent>
+              </Tabs>
             </div>
-            <div className="text-sm text-muted-foreground mt-2">
-              Send a POST request with form data including:
-              <ul className="list-disc list-inside mt-1">
-                <li>files: Image files to upload</li>
-                <li>projectId: {params.projectId}</li>
-                <li>teamId: {params.teamId}</li>
-              </ul>
+            <div className="text-sm text-muted-foreground mt-4">
+              <p className="font-medium">Response Format:</p>
+              <pre className="bg-slate-100 p-2 rounded mt-1 text-xs whitespace-pre-wrap break-words">
+                {`{
+  "message": "Files uploaded successfully",
+  "images": [
+    {
+      "id": "...",
+      "name": "image.jpg",
+      "autoLabel": "PASS" | "FAIL",
+      // other image properties
+    }
+  ]
+}`}
+              </pre>
             </div>
           </DialogContent>
         </Dialog>
