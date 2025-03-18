@@ -1,11 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
-import LOFComponent, {
+import {
   localOutlierFactor,
   type Point,
   type LOFResult,
-} from "../../lib/lof";
+} from "../../lib/lof-logic";
+import LOFComponent from "../../lib/lof-ui";
 
 // Sample 2D dataset with outliers
 const sampleData: Point[] = [
@@ -103,8 +104,8 @@ export default function LOFExamplePage() {
                     results?.outliers.includes(index)
                       ? "bg-red-100"
                       : results?.inliers.includes(index)
-                      ? "bg-green-50"
-                      : ""
+                        ? "bg-green-50"
+                        : ""
                   }
                 >
                   <td className="py-2 px-4 border-b">{index}</td>
@@ -149,20 +150,18 @@ export default function LOFExamplePage() {
             return (
               <div
                 key={index}
-                className={`absolute w-4 h-4 rounded-full transform -translate-x-1/2 -translate-y-1/2 flex items-center justify-center ${
-                  results?.outliers.includes(index)
-                    ? "bg-red-500"
-                    : "bg-blue-500"
-                }`}
+                className={`absolute w-4 h-4 rounded-full transform -translate-x-1/2 -translate-y-1/2 flex items-center justify-center ${results?.outliers.includes(index)
+                  ? "bg-red-500"
+                  : "bg-blue-500"
+                  }`}
                 style={{
                   left: `${x}%`,
                   top: `${y}%`,
                 }}
-                title={`Point ${index}: (${point[0]}, ${point[1]})${
-                  results
-                    ? ` - LOF: ${results.lofScores[index].toFixed(3)}`
-                    : ""
-                }`}
+                title={`Point ${index}: (${point[0]}, ${point[1]})${results
+                  ? ` - LOF: ${results.lofScores[index].toFixed(3)}`
+                  : ""
+                  }`}
               >
                 <span className="text-white text-xs">{index}</span>
               </div>

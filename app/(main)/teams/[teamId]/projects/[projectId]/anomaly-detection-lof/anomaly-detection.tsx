@@ -1,6 +1,7 @@
 "use client";
 
-import LOFComponent, { type Point, type LOFResult } from "@/lib/lof";
+import LOFComponent from "@/lib/lof-ui";
+import { type Point, type LOFResult } from "@/lib/lof-logic";
 import { useState } from "react";
 import { ImagePreview } from "@/components/image-preview";
 import { ImageWithLabel } from "@/lib/db/queries/images";
