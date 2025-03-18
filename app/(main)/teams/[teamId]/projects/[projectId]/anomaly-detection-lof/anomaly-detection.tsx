@@ -1,15 +1,24 @@
 "use client";
 
 import LOFComponent from "@/lib/lof-ui";
-import { type Point, type LOFResult } from "@/lib/lof-logic";
+import { LOFResult } from "@/lib/lof-logic";
 import { useState } from "react";
 import { ImagePreview } from "@/components/image-preview";
 import { ImageWithLabel } from "@/lib/db/queries/images";
 import { Badge } from "@/components/ui/badge";
 import { LOFScoreDistribution } from "./lof-score-distribution";
 import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { useParams } from "next/navigation";
 
 export function AnomalyDetectionClient({
   data,
@@ -23,15 +32,45 @@ export function AnomalyDetectionClient({
   const [k, setK] = useState<number>(5);
   const [threshold, setThreshold] = useState<number>(1.5);
   const [results, setResults] = useState<LOFResult | null>(null);
+  const params = useParams();
 
   // Sort indices by LOF scores in descending order
   const sortIndicesByScore = (indices: number[], scores: number[]) => {
     return [...indices].sort((a, b) => scores[b] - scores[a]);
   };
 
+  const baseURL = typeof window !== 'undefined' ? window.location.origin : '';
+  const apiEndpoint = `${baseURL}/api/server-upload?autoLabel=anodet&k=${k}&th=${threshold}`;
+
   return (
     <div className="space-y-4">
-      <h2 className="text-xl font-semibold mb-4">Algorithm Parameters</h2>
+      <div className="flex justify-between items-center">
+        <h2 className="text-xl font-semibold mb-4">Algorithm Parameters</h2>
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="outline">Get API Endpoint</Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>API Endpoint</DialogTitle>
+              <DialogDescription>
+                Use this endpoint to upload images with automatic anomaly detection:
+              </DialogDescription>
+            </DialogHeader>
+            <div className="bg-slate-100 p-4 rounded-md">
+              <code className="text-sm break-all">{apiEndpoint}</code>
+            </div>
+            <div className="text-sm text-muted-foreground mt-2">
+              Send a POST request with form data including:
+              <ul className="list-disc list-inside mt-1">
+                <li>files: Image files to upload</li>
+                <li>projectId: {params.projectId}</li>
+                <li>teamId: {params.teamId}</li>
+              </ul>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="flex items-center gap-2">
           <Label htmlFor="k-value">k (number of neighbors): {k}</Label>
