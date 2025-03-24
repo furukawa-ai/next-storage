@@ -215,7 +215,7 @@ export function AnomalyDetectionISOClient({ project, data }: ClientProps) {
                                   {item.image.label.name}
                                 </Badge>
                               )}
-                              <div className="absolute bottom-2 left-2 bg-black/70  px-2 py-1 rounded text-xs">
+                              <div className="absolute bottom-2 left-2 bg-primary/50 text-primary-foreground px-2 rounded text-xs">
                                 Score: {score.toFixed(2)}
                               </div>
                             </div>
@@ -252,7 +252,7 @@ export function AnomalyDetectionISOClient({ project, data }: ClientProps) {
                                   {item.image.label.name}
                                 </Badge>
                               )}
-                              <div className="absolute bottom-2 left-2 bg-black/70  px-2 py-1 rounded text-xs">
+                              <div className="absolute bottom-2 left-2 bg-primary/50 text-primary-foreground px-2 rounded text-xs">
                                 Score: {score.toFixed(2)}
                               </div>
                             </div>

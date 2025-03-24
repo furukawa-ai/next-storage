@@ -24,7 +24,7 @@ export function ImageCard({
           <ImagePreview
             image={image}
             urlPromise={generateDownloadUrl(image.key)}
-            className="w-[200px] outline-destructive outline-0 hover:outline-2"
+            className="w-32 outline-destructive outline-0 hover:outline-2"
           />
         </Suspense>
       </ErrorBoundary>

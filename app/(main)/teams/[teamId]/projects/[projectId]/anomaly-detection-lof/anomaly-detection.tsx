@@ -26,7 +26,7 @@ export function AnomalyDetectionClient({
   projectId: string;
 }) {
   const [k, setK] = useState<number>(5);
-  const [threshold, setThreshold] = useState<number>(1.5);
+  const [threshold, setThreshold] = useState<number>(1.2);
   const [lofScores, setLofScores] = useState<number[]>([]);
   const [results, setResults] = useState<LOFResult | null>(null);
 
@@ -55,7 +55,7 @@ export function AnomalyDetectionClient({
             <Label htmlFor="k-value">k (number of neighbors): {k}</Label>
             <Slider
               id="k-value"
-              min={2}
+              min={1.5}
               max={10}
               step={1}
               value={[k]}
@@ -85,7 +85,7 @@ export function AnomalyDetectionClient({
         {results &&
           [results.outliers, results.inliers].map((filteredResults, idx) => (
             <div key={idx} className="col-span-2">
-              <h3 className={cn("text-lg font-semibold mb-2", idx === 0 ? "text-red-600" : "text-green-600")}>
+              <h3 className={cn("text-lg font-semibold mb-2", idx === 0 ? "text-destructive" : "")}>
                 {idx === 0 ? "Outlier" : "Inlier"} Images ({filteredResults.length})
               </h3>
               <div className="flex flex-wrap gap-2">
@@ -105,7 +105,7 @@ export function AnomalyDetectionClient({
                           {image.label.name}
                         </Badge>
                       )}
-                      <div className="absolute bottom-2 left-2 bg-black/70  px-2 py-1 rounded text-xs">
+                      <div className="absolute bottom-2 left-2 bg-primary/50 text-primary-foreground px-2 rounded text-xs">
                         Score: {results.lofScores[idx].toFixed(2)}
                       </div>
                     </div>

@@ -71,7 +71,7 @@ export function Header({
   ];
 
   return (
-    <header className="border-b border-primary/50">
+    <header className="border-b border-primary/20">
       <div className="h-[3rem] px-4 flex items-center">
         <div className="flex items-center gap-4 mr-auto">
           <Breadcrumb>
